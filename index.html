@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金色記憶球</title>
+<meta name="description" content="再發商店的社區回憶互動頁，做成溫暖卡通遊戲介面的樣子。一面木框軟木板可以手寫、拍照或打字貼上便條紙並拖曳到想要的位置；一顆金色玻璃糖果罐依大家選的柑仔店物件（彈珠、算盤、賒帳簿、糖果等）累積，點物件看留言，還能像樂透一樣攪一攪、隨機抽出一個回憶。像雜貨店櫃檯、社區記憶牆、扭蛋抽獎。">
+<script>
+  /* ↓↓↓ 把 Google Apps Script 部署後的「網頁應用程式網址」貼在引號裡 ↓↓↓ */
+  window.ZAIFA_API = '';
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+/* VOICE  cosy, playful, communal — a village game of small memories
+   IDEA   a cartoon shop-sim game: wooden frames, cream panels, chunky buttons, a market stall
+   PICTURE the golden candy jar under a striped awning; a wood-framed cork board of notes
+   COLOUR peach sky ground, cream panels with orange-brown outlines, wood frames, butter-yellow buttons, tomato accent
+   TYPE   Huninn rounded for everything, Ma Shan Zheng for handwriting on notes
+   LAYOUT HUD bar + folder tabs; each view = big picture + inventory-style panel, stacking on phones */
+:root{color-scheme:light;--bg:#f6d9ae;--cream:#fff6e2;--line:#c97a3f;--line-d:#94521f;--brown:#5b3414;--wood:#bf7a3e;--wood-d:#8a4c20;--yel:#ffd04a;--yel-d:#d99413;--red:#ef6b4a;--red-d:#b7452b;--green:#8cc152;--sky:#8fd3f0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--brown);font:17px/1.6 "Huninn","Zen Maru Gothic","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;background:radial-gradient(ellipse 120px 44px at 8% 14%,#fff3dd 98%,transparent),radial-gradient(ellipse 90px 34px at 14% 11%,#fff3dd 98%,transparent),radial-gradient(ellipse 140px 48px at 92% 40%,#fff3dd 98%,transparent),radial-gradient(ellipse 100px 36px at 85% 37%,#fff3dd 98%,transparent),radial-gradient(ellipse 130px 44px at 6% 78%,#fff3dd 98%,transparent),var(--bg);background-attachment:fixed}
+.band{padding:clamp(16px,3vw,36px) max(4vw,14px)}
+h1,h2{font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #3aa3d6;outline-offset:2px}
+.btn{min-height:48px;padding:8px 22px;border-radius:999px;border:3px solid var(--line-d);background:linear-gradient(#ffe27c,var(--yel));color:var(--brown);font-size:18px;box-shadow:inset 0 -4px 0 #0000001a,inset 0 3px 0 #fff8,0 5px 0 var(--line-d);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 -4px 0 #0000001a,0 1px 0 var(--line-d)}
+.btn.ghost{background:var(--cream)}
+.btn.red{background:linear-gradient(#ff8b6a,var(--red));color:#fff;border-color:var(--red-d);box-shadow:inset 0 3px 0 #fff6,0 5px 0 var(--red-d)}
+.btn.green{background:linear-gradient(#b4e27a,var(--green));border-color:#4f7d22;box-shadow:inset 0 3px 0 #fff8,0 5px 0 #4f7d22}
+.pnl{background:var(--cream);border:4px solid var(--line);border-radius:24px;box-shadow:inset 0 0 0 3px #fffaf0,0 6px 0 var(--line-d),0 16px 26px #8a4c2033}
+.wood{position:relative;background:linear-gradient(#cf8a4b,#a9622e);border:4px solid var(--wood-d);border-radius:28px;padding:14px;box-shadow:inset 0 4px 0 #e8ad73,inset 0 -4px 0 #7a4019,0 8px 0 #6b3815,0 18px 30px #6b381533}
+.wood::before,.wood::after{content:"";position:absolute;top:-10px;width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 35% 35%,#fff0a8,#f0b93a 55%,#b9790f);border:3px solid var(--wood-d);z-index:3}
+.wood::before{left:-10px}.wood::after{right:-10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:0}
+.badge{width:76px;height:76px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3c4,var(--yel) 60%,var(--yel-d));border:5px solid var(--line-d);box-shadow:0 5px 0 #6b3815;display:grid;place-items:center;z-index:2}
+.badge svg{width:46px;height:46px}
+.plate{margin-left:-18px;padding:10px 26px 10px 32px;border-radius:0 999px 999px 0;background:linear-gradient(#cf8a4b,#a9622e);border:4px solid var(--wood-d);box-shadow:inset 0 3px 0 #e8ad73,0 5px 0 #6b3815}
+.plate h1{font-size:clamp(30px,5vw,44px);color:#fff;text-shadow:0 3px 0 var(--wood-d),2px 0 0 var(--wood-d),-2px 0 0 var(--wood-d),0 -2px 0 var(--wood-d)}
+.plate p{margin:2px 0 0;color:#ffe9c4;font-size:15px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 6px;border-radius:999px;background:var(--cream);border:3px solid var(--line);box-shadow:0 4px 0 var(--line-d);font-size:15px}
+.stat svg{width:36px;height:36px;flex:none}
+.stat b{font-size:22px;font-weight:400;margin-left:2px}
+.tabs{display:flex;gap:8px;margin:22px 0 0 18px;flex-wrap:wrap}
+.tab{min-height:52px;padding:8px 24px 6px;border-radius:18px 18px 0 0;border:4px solid var(--wood-d);border-bottom:0;background:linear-gradient(#c27c40,#9d5a28);color:#ffe9c4;font-size:20px;box-shadow:inset 0 3px 0 #e2a46a}
+.tab[aria-selected=true]{background:var(--cream);color:var(--brown);box-shadow:inset 0 3px 0 #fff;position:relative;top:4px}
+.mode{font-size:14px;margin:12px 0 0;opacity:.8}
+</style>
+<div class="band" style="padding-bottom:0">
+  <div class="hud">
+    <div class="brand">
+      <div class="badge"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-jar"/></svg></div>
+      <div class="plate"><h1>金色記憶球</h1><p>彰化大村・茄苳　再發商店——大家的美好回憶</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-note"/></svg>便條<b id="hudNote">0</b></div>
+      <div class="stat"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-marble"/></svg>回憶<b id="hudJar">0</b></div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-wall" aria-selected="true" data-v="wall">回憶便條牆</button>
+    <button class="tab" role="tab" id="t-jar" aria-selected="false" data-v="jar">金色記憶罐</button>
+  </nav>
+</div>
+<style>.ro{margin:0 max(4vw,14px) 16px;padding:14px 20px;border-radius:18px;background:#fff;border:3px solid var(--red);box-shadow:0 4px 0 var(--red-d);font-size:16px}.ro b{color:var(--red-d);font-weight:400}.ro[hidden]{display:none}</style>
+<div class="ro" id="ro" hidden><b>示範模式：還沒連接 Google 試算表。</b>現在新增的內容只會存在這台裝置。請把 Apps Script 部署後的網址，貼進 index.html 最上面的 <code>ZAIFA_API</code>。</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gm" cx=".35" cy=".35"><stop offset="0" stop-color="#f2fbff"/><stop offset="1" stop-color="#7fb8df"/></radialGradient>
+    <radialGradient id="gg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff2b8"/><stop offset=".6" stop-color="#efbf4f"/><stop offset="1" stop-color="#a8771c"/></radialGradient>
+    <symbol id="k-jar" viewBox="0 0 40 40"><rect x="13" y="4" width="14" height="6" rx="2" fill="#f0b93a" stroke="#8a4c20" stroke-width="2"/><circle cx="20" cy="24" r="13" fill="#fff6d8" stroke="#8a4c20" stroke-width="2.5"/><circle cx="15" cy="27" r="3.5" fill="#ef6b4a"/><circle cx="23" cy="29" r="3.5" fill="#6cc3e8"/><circle cx="20" cy="22" r="3.5" fill="#8cc152"/><circle cx="26" cy="22" r="3" fill="#f0b93a"/></symbol>
+    <symbol id="k-note" viewBox="0 0 40 40"><rect x="7" y="8" width="26" height="26" rx="3" fill="#fff2a8" stroke="#c97a3f" stroke-width="2.5" transform="rotate(-6 20 21)"/><path d="M13 19h13M13 25h10" stroke="#c97a3f" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="9" r="4" fill="#ef6b4a" stroke="#8a4c20" stroke-width="1.5"/></symbol>
+    <symbol id="k-marble" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="url(#gm)" stroke="#5a8fb5" stroke-width="1.5"/><path d="M9 23c5-9 15-11 22-4" stroke="#1f7fd0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M12 28c6 2 12 1 17-4" stroke="#e8463a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="14" cy="13" r="4" fill="#fff" opacity=".8"/></symbol>
+    <symbol id="k-candy" viewBox="0 0 40 40"><path d="M3 11l10 9-10 9zM37 11l-10 9 10 9z" fill="#f59ab3" stroke="#b94a68" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="11" ry="9" fill="#ee4a6d" stroke="#b94a68" stroke-width="1.5"/><path d="M13 16l13 9M13 22l8 5M19 12l9 6" stroke="#fff" stroke-width="2"/></symbol>
+    <symbol id="k-abacus" viewBox="0 0 40 40"><rect x="3" y="7" width="34" height="26" rx="2" fill="#f0d7a6" stroke="#6b3b1a" stroke-width="3"/><path d="M3 15h34M10 7v26M16 7v26M22 7v26M28 7v26M34 7v26" stroke="#6b3b1a" stroke-width="1.4"/><g fill="#3b1f0c"><ellipse cx="10" cy="11" rx="3" ry="2.2"/><ellipse cx="22" cy="11" rx="3" ry="2.2"/><ellipse cx="16" cy="19" rx="3" ry="2.2"/><ellipse cx="16" cy="24" rx="3" ry="2.2"/><ellipse cx="28" cy="19" rx="3" ry="2.2"/><ellipse cx="10" cy="29" rx="3" ry="2.2"/><ellipse cx="34" cy="24" rx="3" ry="2.2"/></g></symbol>
+    <symbol id="k-ledger" viewBox="0 0 40 40"><rect x="7" y="4" width="26" height="32" rx="2" fill="#2f63a8" stroke="#1d3f6e" stroke-width="1.5"/><rect x="10" y="7" width="20" height="26" fill="#f3ead4"/><path d="M7 9h-2M7 16h-2M7 23h-2M7 30h-2" stroke="#2f63a8" stroke-width="2"/><text x="20" y="25" font-size="14" text-anchor="middle" fill="#c0392b" font-weight="900" font-family="Huninn,sans-serif">賒</text></symbol>
+    <symbol id="k-soda" viewBox="0 0 40 40"><path d="M16 3h8v7l5 7v17a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V17l5-7z" fill="#8fd9cb" stroke="#3f8f82" stroke-width="1.5"/><circle cx="20" cy="12" r="3.8" fill="#eaf8ff" stroke="#5aaea0"/><rect x="11" y="22" width="18" height="8" fill="#2f7fd0"/><path d="M14 18v14" stroke="#fff" stroke-width="2" opacity=".6"/></symbol>
+    <symbol id="k-sign" viewBox="0 0 40 40"><rect x="2" y="9" width="36" height="22" rx="3" fill="#d23a2b" stroke="#f6d36b" stroke-width="2.5"/><text x="20" y="25" font-size="12.5" text-anchor="middle" fill="#fff" font-family="Huninn,sans-serif">再發</text></symbol>
+    <symbol id="k-tobacco" viewBox="0 0 40 40"><rect x="7" y="3" width="26" height="34" rx="2" fill="#f6f1e4" stroke="#1d4fa0" stroke-width="3"/><text x="20" y="18" font-size="12.5" text-anchor="middle" fill="#c0392b" font-family="Huninn,sans-serif">菸</text><text x="20" y="32" font-size="12.5" text-anchor="middle" fill="#c0392b" font-family="Huninn,sans-serif">酒</text></symbol>
+    <symbol id="k-maltose" viewBox="0 0 40 40"><path d="M20 22v16" stroke="#d9c39a" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="14" r="11" fill="#e39a2c" stroke="#a8661a" stroke-width="1.5"/><circle cx="20" cy="14" r="7" fill="#f2b54a"/><circle cx="16" cy="10" r="3" fill="#fff" opacity=".55"/></symbol>
+    <symbol id="k-card" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#f2c94c" stroke="#b5452e" stroke-width="3"/><path d="M12 24l8-12 8 12z" fill="#b5452e"/><circle cx="20" cy="27" r="3.5" fill="#2a6b9c"/></symbol>
+    <symbol id="k-lucky" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="3" fill="#fff" stroke="#d23a2b" stroke-width="2"/><g fill="#efbf4f"><rect x="8" y="8" width="6" height="6"/><rect x="26" y="8" width="6" height="6"/><rect x="17" y="17" width="6" height="6"/><rect x="8" y="26" width="6" height="6"/></g><g fill="#4aa3df"><rect x="17" y="8" width="6" height="6"/><rect x="8" y="17" width="6" height="6"/><rect x="26" y="26" width="6" height="6"/></g><g fill="#ee4a6d"><rect x="26" y="17" width="6" height="6"/><rect x="17" y="26" width="6" height="6"/></g></symbol>
+    <symbol id="k-match" viewBox="0 0 40 40"><rect x="4" y="11" width="32" height="20" rx="2" fill="#f0e2c0" stroke="#8a4c20" stroke-width="1.5"/><rect x="4" y="11" width="32" height="7" fill="#d23a2b"/><circle cx="14" cy="25" r="3.5" fill="#1d4fa0"/><path d="M21 23h11M21 27h8" stroke="#6b3b1a" stroke-width="1.6"/></symbol>
+    <symbol id="k-copter" viewBox="0 0 40 40"><path d="M3 15q17-8 34 0q-17 5-34 0z" fill="#c89b5a" stroke="#8a6230"/><path d="M20 15v22" stroke="#8a6230" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="k-other" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="url(#gg)" stroke="#a8771c" stroke-width="1.5"/><path d="M20 10l2.8 6.3 6.8.6-5.1 4.6 1.5 6.7L20 24.8l-6 3.4 1.5-6.7-5.1-4.6 6.8-.6z" fill="#fff6d0"/></symbol>
+  </defs>
+</svg>
+
+<style>
+.view{display:none}.view.on{display:block}
+.sheet{border-radius:0 24px 24px 24px;padding:clamp(14px,2.6vw,26px)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.bar p{margin:0;max-width:60ch}
+.frame{overflow-x:auto;border-radius:16px;box-shadow:inset 0 4px 10px #0004;background:#c39a62}
+.board{position:relative;width:max(100%,960px);aspect-ratio:16/10;background-color:#d2a66b;background-image:radial-gradient(#b0814b 1px,transparent 1.6px),radial-gradient(#e6c28e 1px,transparent 1.6px);background-size:13px 13px,19px 19px;background-position:0 0,6px 9px}
+.note{position:absolute;width:150px;min-height:118px;padding:20px 12px 10px;color:#3a2a16;border:3px solid #0000001f;border-radius:6px 6px 14px 6px;transform:rotate(var(--r,0deg));box-shadow:0 6px 0 #00000022,0 10px 16px #0003;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow .2s,transform .2s}
+.note.mine{cursor:grab}
+.note:hover{transform:rotate(var(--r,0deg)) translateY(-3px)}
+.note.drag{cursor:grabbing;transform:rotate(0) scale(1.08);box-shadow:0 22px 30px #0004;transition:none}
+.pin{position:absolute;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb49f,var(--red) 55%,var(--red-d));border:2px solid #7a2a17;box-shadow:0 3px 0 #0003}
+.note img{width:100%;display:block;pointer-events:none}
+.note p{font:21px/1.3 "Ma Shan Zheng",cursive;margin:0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nf{font-size:13px;text-align:right;margin-top:6px;opacity:.7}
+.empty[hidden]{display:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#5b3414;font-size:24px;pointer-events:none}
+.sample{font-size:14px;margin:14px 0 0;opacity:.8}
+</style>
+<section class="band view on" id="v-wall" style="padding-top:0">
+  <div class="pnl sheet">
+    <div class="bar">
+      <p>每一張便條都是一段再發商店的回憶。寫好後它會出現在板子上，按住拖曳到你想貼的位置；點任何一張都可以放大看。</p>
+      <button class="btn" id="newNote">＋ 寫一張便條</button>
+    </div>
+    <div class="wood"><div class="frame"><div class="board" id="board"><div class="empty" id="wallEmpty" hidden>這面牆還空著<br>貼上第一張回憶吧</div></div></div></div>
+    <p class="sample" id="wallSample" hidden>目前板上有「範例」便條，示範貼起來的樣子，可點開後刪除。</p>
+  </div>
+</section>
+
+<style>
+.jgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,40px);align-items:start}
+@media(max-width:860px){.jgrid{grid-template-columns:minmax(0,1fr)}.awning{margin:0}}
+.stall{position:relative;max-width:540px;margin:0 auto;width:100%}
+.awning{position:relative;height:74px;margin:0 -10px;border:4px solid var(--wood-d);border-bottom:0;border-radius:26px 26px 0 0;background:repeating-linear-gradient(90deg,var(--red) 0 44px,var(--cream) 44px 88px);box-shadow:inset 0 4px 0 #fff6}
+.awning::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-22px;height:24px;background:radial-gradient(circle at 22px 0,var(--red) 20px,transparent 21px) 0 0/88px 24px repeat-x,radial-gradient(circle at 22px 0,var(--cream) 20px,transparent 21px) 44px 0/88px 24px repeat-x;filter:drop-shadow(0 3px 0 var(--wood-d))}
+.signp{position:absolute;left:50%;top:-24px;transform:translateX(-50%);padding:6px 22px;border-radius:14px;background:linear-gradient(#cf8a4b,#a9622e);border:4px solid var(--wood-d);color:#fff;font-size:20px;white-space:nowrap;box-shadow:0 4px 0 #6b3815;text-shadow:0 2px 0 var(--wood-d);z-index:2}
+.booth{background:linear-gradient(#7d4a25,#5e3518);border:4px solid #4a2810;border-top:0;padding:34px 14px 0;border-radius:0 0 8px 8px}
+.bubble{position:absolute;right:8px;top:90px;max-width:46%;padding:8px 14px;border-radius:16px;background:#fff;border:3px solid var(--line-d);font-size:15px;line-height:1.35;z-index:2;box-shadow:0 4px 0 #0002}
+.bubble::after{content:"";position:absolute;left:18px;bottom:-12px;border:9px solid transparent;border-top-color:var(--line-d)}
+.jarfig{position:relative}
+.jarfig svg{width:100%;height:auto;display:block;overflow:visible}
+.counter{height:28px;margin:0 -24px;border-radius:12px;background:linear-gradient(#d99556,#a9622e);border:4px solid var(--wood-d);box-shadow:inset 0 3px 0 #f0b77d,0 6px 0 #6b3815;position:relative;z-index:1}
+.underbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-top:26px}
+.count{margin:0;font-size:18px}
+.count b{font-weight:400;font-size:34px;color:var(--red);margin:0 4px}
+.lotto{font-size:21px;padding:10px 28px}
+.lotto svg{width:26px;height:26px;vertical-align:-6px;margin-right:6px}
+.it{cursor:pointer;transition:opacity .25s}
+.it:hover .in,.it:focus .in{filter:brightness(1.2) drop-shadow(0 0 4px #fff)}
+.it:focus{outline:none}
+.dim .it:not(.hl){opacity:.18}
+.drop .in{animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+@keyframes drop{from{transform:translateY(-460px)}}
+.stir .in{animation:stir var(--du,.4s) ease-in-out infinite alternate}
+@keyframes stir{from{transform:translate(calc(var(--dx)*-1),calc(var(--dy)*-1)) rotate(calc(var(--rr)*-1))}to{transform:translate(var(--dx),var(--dy)) rotate(var(--rr))}}
+#jarAll{transform-box:fill-box;transform-origin:50% 100%}
+.stir #jarAll{animation:wob .22s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.win .in{filter:drop-shadow(0 0 6px #fff) brightness(1.3)}
+.prize{position:absolute;left:0;top:0;width:40px;height:40px;pointer-events:none;z-index:5;filter:drop-shadow(0 6px 0 #0003)}
+.prize::before{content:"";position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(#fff9 0,#ffe27c88 40%,transparent 70%)}
+.prize svg{position:relative;width:100%;height:100%}
+.inv{padding:clamp(16px,2.6vw,24px)}
+.inv h2{font-size:26px;margin-bottom:4px}
+.inv .hint{margin:0 0 14px;font-size:16px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:10px;border-radius:18px;background:#e9b77e;box-shadow:inset 0 3px 6px #8a4c2055;margin-bottom:12px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;min-height:86px;border-radius:14px;border:3px solid var(--line);background:linear-gradient(#fffaf0,#fbe9c8);font-size:13px;line-height:1.25;box-shadow:0 4px 0 var(--line-d)}
+.pick svg{width:40px;height:40px}
+.pick[aria-pressed=true]{background:linear-gradient(#ffe998,var(--yel));border-color:var(--line-d);transform:translateY(-2px)}
+label.f{display:block;font-size:15px;margin:12px 0 4px}
+.in-t{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:3px solid #e2b47e;background:#fff;color:var(--brown);font-size:16px;box-shadow:inset 0 3px 0 #0000000d}
+.in-t:focus{border-color:var(--line)}
+textarea.in-t{min-height:92px;resize:vertical}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{display:flex;align-items:center;gap:4px;min-height:40px;padding:2px 12px 2px 4px;border-radius:99px;border:3px solid var(--line);background:#fff;font-size:14px;box-shadow:0 3px 0 var(--line-d)}
+.chip svg{width:28px;height:28px}
+.chip[aria-pressed=true]{background:var(--yel)}
+</style>
+<section class="band view" id="v-jar" style="padding-top:0">
+  <div class="pnl sheet">
+  <div class="jgrid">
+    <div>
+      <div class="stall">
+        <div class="awning"><div class="signp">再發記憶罐</div></div>
+        <div class="booth">
+          <div class="bubble" id="bubble">攪一攪，抽一段大家的回憶！</div>
+          <div class="jarfig" id="jarfig">
+            <svg viewBox="0 0 420 480" id="jar" role="img" aria-label="金色記憶罐，裝著大家選的柑仔店物件">
+              <defs>
+                <radialGradient id="glow"><stop offset=".55" stop-color="#ffd04a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd04a" stop-opacity="0"/></radialGradient>
+                <radialGradient id="glass" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffbea" stop-opacity=".55"/><stop offset=".7" stop-color="#ffe08a" stop-opacity=".35"/><stop offset="1" stop-color="#e3a42a" stop-opacity=".6"/></radialGradient>
+                <linearGradient id="lid" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset=".5" stop-color="#f0b93a"/><stop offset="1" stop-color="#b9790f"/></linearGradient>
+                <clipPath id="inside"><circle cx="210" cy="290" r="164"/><rect x="152" y="108" width="116" height="60"/></clipPath>
+              </defs>
+              <circle cx="210" cy="290" r="215" fill="url(#glow)"/>
+              <g id="jarAll">
+                <circle cx="210" cy="290" r="172" fill="url(#glass)"/>
+                <g clip-path="url(#inside)" id="items"></g>
+                <rect x="148" y="102" width="124" height="56" fill="url(#glass)"/>
+                <circle cx="210" cy="290" r="172" fill="none" stroke="#8a4c20" stroke-width="6"/>
+                <circle cx="210" cy="290" r="165" fill="none" stroke="#ffe7a0" stroke-width="3" opacity=".8"/>
+                <path d="M148 160V102M272 160V102" stroke="#8a4c20" stroke-width="6"/>
+                <path d="M92 220a140 140 0 0 1 70-80" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".6"/>
+                <path d="M84 280a130 130 0 0 1 4-34" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".5"/>
+                <rect x="130" y="62" width="160" height="44" rx="14" fill="url(#lid)" stroke="#8a4c20" stroke-width="5"/>
+                <path d="M144 76h132" stroke="#fff3c0" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+                <ellipse cx="210" cy="58" rx="28" ry="12" fill="url(#lid)" stroke="#8a4c20" stroke-width="5"/>
+                <rect x="170" y="118" width="80" height="32" rx="8" fill="#ef6b4a" stroke="#8a4c20" stroke-width="4"/>
+                <text x="210" y="141" text-anchor="middle" font-size="18" fill="#fff" font-family="Huninn,sans-serif">再發</text>
+              </g>
+            </svg>
+          </div>
+          <div class="counter"></div>
+        </div>
+      </div>
+      <div class="underbar">
+        <p class="count">已收藏<b id="cnt">0</b>份回憶</p>
+        <button class="btn green lotto" id="lotto"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-other"/></svg>攪一攪・抽回憶</button>
+      </div>
+    </div>
+    <div class="pnl inv">
+      <h2>放一個回憶進罐子</h2>
+      <p class="hint">選一個你對再發商店最有印象的東西，寫下想說的話。它會落進金色罐子裡，點它就能看到留言。</p>
+      <div class="picks" id="picks" role="group" aria-label="選擇物件"></div>
+      <div id="otherWrap" hidden><label class="f" for="otherName">是什麼東西？</label><input class="in-t" id="otherName" maxlength="12" placeholder="例如：鐵皮青蛙"></div>
+      <label class="f" for="iName">你的名字（可留空）</label>
+      <input class="in-t" id="iName" maxlength="20" placeholder="例如：茄苳的阿玉">
+      <label class="f" for="iMsg">想說的話</label>
+      <textarea class="in-t" id="iMsg" maxlength="140" placeholder="關於這個東西，你記得什麼？"></textarea>
+      <div style="margin-top:16px"><button class="btn" id="addItem">放進記憶罐</button></div>
+      <div class="legend" id="legend" aria-label="依物件篩選"></div>
+      <p class="sample" id="jarSample" hidden>罐子裡有「範例」物件，示範累積的樣子，可點開後刪除。</p>
+    </div>
+  </div>
+  </div>
+  <p class="mode" id="mode">連線中…</p>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:#5b341499;display:none;place-items:center;z-index:60;padding:14px}
+.ov.on{display:grid}
+.card{width:100%;max-width:560px;max-height:94vh;overflow:auto;padding:clamp(18px,3vw,26px);animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.card h2{font-size:26px;margin-bottom:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{min-height:42px;padding:4px 16px;border-radius:99px;border:3px solid var(--line);background:#fff;box-shadow:0 3px 0 var(--line-d)}
+.seg button[aria-pressed=true]{background:var(--yel);border-color:var(--line-d)}
+.pad{position:relative;aspect-ratio:4/3;width:100%;border-radius:10px;border:3px solid #e2b47e;overflow:hidden}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:#0004;font:22px "Ma Shan Zheng",cursive;pointer-events:none}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--line-d)}
+.row{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.big{padding:26px 20px 18px;margin:10px auto 0;max-width:420px;border-radius:6px 6px 16px 6px;border:3px solid #0000001f;box-shadow:0 6px 0 #0002;position:relative}
+.big img{width:100%;display:block}
+.big p{font:28px/1.35 "Ma Shan Zheng",cursive;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:15px;margin-top:10px;opacity:.75}
+.won{display:inline-block;padding:2px 14px;border-radius:99px;background:var(--red);color:#fff;font-size:15px;margin-bottom:10px;box-shadow:0 3px 0 var(--red-d)}
+.itv{display:flex;gap:16px;align-items:center}
+.itv .ic{width:96px;height:96px;flex:none;border-radius:20px;border:3px solid var(--line);background:linear-gradient(#ffe998,var(--yel));display:grid;place-items:center;box-shadow:0 4px 0 var(--line-d)}
+.itv .ic svg{width:70px;height:70px}
+.itv p{margin:0;font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:var(--cream);border:3px solid var(--line-d);color:var(--brown);padding:10px 20px;border-radius:99px;z-index:80;transition:transform .3s cubic-bezier(.3,1.4,.5,1);max-width:92vw;text-align:center;box-shadow:0 5px 0 var(--line-d);opacity:0}
+.toast.on{transform:translateX(-50%);opacity:1}
+</style>
+<div class="ov" id="ovNote"><div class="card pnl" role="dialog" aria-modal="true" aria-labelledby="hN">
+  <h2 id="hN">寫一張回憶便條</h2>
+  <div class="seg" id="modeSeg"><button data-m="draw" aria-pressed="true">手寫</button><button data-m="photo" aria-pressed="false">上傳便條照片</button><button data-m="type" aria-pressed="false">打字</button></div>
+  <div id="mDraw"><div class="pad" id="pad"><div class="ph" id="ph">用手指或滑鼠在這裡寫</div><canvas id="cv" width="600" height="450"></canvas></div>
+    <div class="tools"><span style="font-size:15px">筆色</span><button class="sw" style="background:#222" data-pen="#222" aria-pressed="true" aria-label="黑色"></button><button class="sw" style="background:#1d4fa0" data-pen="#1d4fa0" aria-pressed="false" aria-label="藍色"></button><button class="sw" style="background:#c0392b" data-pen="#c0392b" aria-pressed="false" aria-label="紅色"></button><button class="btn ghost" id="clr" style="margin-left:auto;min-height:42px;font-size:16px">清除</button></div></div>
+  <div id="mPhoto" hidden><input type="file" accept="image/*" id="file" class="in-t"><div class="pad" style="margin-top:8px;display:grid;place-items:center" id="prevBox"><span class="ph" style="position:static">拍下手寫便條後上傳</span></div></div>
+  <div id="mType" hidden><textarea class="in-t" id="nText" maxlength="120" placeholder="寫下你和再發商店的回憶…"></textarea></div>
+  <label class="f">便條紙顏色</label>
+  <div class="tools" id="paperSeg"></div>
+  <label class="f" for="nName">署名（可留空）</label><input class="in-t" id="nName" maxlength="20" placeholder="例如：隔壁的阿明">
+  <div class="row"><button class="btn ghost" data-close>取消</button><button class="btn" id="postNote">貼上去</button></div>
+</div></div>
+
+<div class="ov" id="ovView"><div class="card pnl" role="dialog" aria-modal="true" aria-label="回憶內容"><div id="viewBody"></div>
+  <div class="row"><button class="btn red" id="delBtn">刪除</button><button class="btn" data-close>關閉</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PAPER=['#fff2a8','#ffd1dc','#cdeccf','#cfe6ff','#fbf5e6'];
+const KINDS=[['marble','彈珠'],['candy','復古糖果'],['abacus','算盤'],['ledger','賒帳簿'],['soda','彈珠汽水'],['sign','再發招牌'],['tobacco','公賣局菸酒牌'],['maltose','麥芽糖'],['card','尪仔標'],['lucky','抽抽樂'],['match','火柴盒'],['copter','竹蜻蜓'],['other','其他']];
+const KN=Object.fromEntries(KINDS);
+const SAMPLE={notes:[
+ {id:'s1',name:'阿玉（範例）',text:'放學一定先衝來再發買五毛的糖，頭家娘常常多送一顆。',x:8,y:10,r:-4,c:0,z:1,t:1,sample:1},
+ {id:'s2',name:'阿明（範例）',text:'第一次幫媽媽來記賒帳，算盤打得好慢，老闆笑著教我。',x:36,y:30,r:3,c:1,z:2,t:2,sample:1},
+ {id:'s3',name:'小芬（範例）',text:'夏天坐在店門口喝彈珠汽水，彈珠卡住怎麼喝都喝不到。',x:63,y:12,r:-2,c:2,z:3,t:3,sample:1},
+ {id:'s4',name:'陳伯（範例）',text:'過年前來買火柴跟紅紙，整條路都是鞭炮味。',x:20,y:58,r:5,c:3,z:4,t:4,sample:1}],
+ items:[['marble','小芬（範例）','彈珠汽水裡的彈珠，我一直想把它拿出來。'],['candy','阿玉（範例）','五毛一顆的糖，包裝紙都捨不得丟。'],['ledger','阿明（範例）','賒帳簿上寫著我家的名字。'],['abacus','陳伯（範例）','老闆打算盤比計算機還快。'],['sign','阿玉（範例）','遠遠看到紅色招牌就知道到了。'],['soda','小芬（範例）','冰得透心涼。'],['marble','小明（範例）','跟同學在店門口打彈珠。'],['lucky','阿明（範例）','抽了好多次都沒抽到大獎。']].map((a,i)=>({id:'si'+i,kind:a[0],name:a[1],msg:a[2],t:i+1,sample:1}))};
+
+const API=String(window.ZAIFA_API||'').trim();
+let mode='wait',data={notes:[],items:[]},loaded={notes:true,items:true};
+let mine=new Set();try{mine=new Set(JSON.parse(localStorage.getItem('zaifa-mine')||'[]'))}catch(e){}
+const addMine=id=>{mine.add(id);try{localStorage.setItem('zaifa-mine',JSON.stringify([...mine]))}catch(e){}};
+const imgSrc=n=>{if(typeof n.img==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(n.img))return n.img;if(typeof n.imageId==='string'&&/^[\w-]{10,}$/.test(n.imageId))return'https://drive.google.com/thumbnail?id='+n.imageId+'&sz=w800';return''};
+const hash=s=>{s=String(s);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const okId=id=>typeof id==='string'&&/^[\w-]{1,40}$/.test(id);
+const fmt=t=>{if(!t||t<1e6)return'';const d=new Date(t);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
+let tT;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2800)};
+
+/* ---------- storage ---------- */
+function loadLocal(){let d=null;try{d=JSON.parse(localStorage.getItem('zaifa-memory')||'null')}catch(e){}
+ data=d&&d.notes?d:JSON.parse(JSON.stringify(SAMPLE))}
+function saveLocal(){try{localStorage.setItem('zaifa-memory',JSON.stringify(data))}catch(e){toast('這台裝置的儲存空間不足，可能無法保存')}}
+function startLocal(){if(mode!=='wait')return;mode='local';loadLocal();
+ $('#mode').textContent='本機模式：內容只存在這台裝置的瀏覽器。';renderAll()}
+async function call(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
+async function load(){
+ try{const r=await fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error);
+  data.notes=(j.notes||[]).filter(o=>o&&okId(o.id));data.items=(j.items||[]).filter(o=>o&&okId(o.id));
+  $('#mode').textContent='已連接：大家新增的便條與物件都存到 Google 試算表，每 15 秒自動更新。';renderAll()}
+ catch(e){$('#mode').textContent='暫時連不上資料，稍後會自動再試。'}}
+async function put(col,obj){
+ if(mode==='api'){let j;try{j=await call(Object.assign({action:col==='notes'?'addNote':'addItem'},obj))}catch(e){toast('上傳沒有成功，請再試一次');throw e}
+  const saved=j.note||j.item;if(!saved||!okId(saved.id))return;addMine(saved.id);data[col]=data[col].filter(x=>x.id!==saved.id);data[col].push(saved);renderAll();return}
+ const a=data[col],i=a.findIndex(x=>x.id===obj.id);i<0?a.push(obj):a[i]=obj;saveLocal();renderAll()}
+async function patch(col,id,p){
+ if(mode==='api'){try{await call(Object.assign({action:'moveNote',id},p))}catch(e){toast('位置沒有存到')}return}
+ const o=data[col].find(x=>x.id===id);if(o){Object.assign(o,p);saveLocal();renderAll()}}
+async function remove(col,id){
+ if(mode==='api')return;data[col]=data[col].filter(x=>x.id!==id);saveLocal();renderAll()}
+
+/* ---------- tabs ---------- */
+function show(v){if(v!=='jar')v='wall';
+ for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.v===v);
+ $('#v-wall').classList.toggle('on',v==='wall');$('#v-jar').classList.toggle('on',v==='jar')}
+for(const b of document.querySelectorAll('.tab'))b.addEventListener('click',()=>{location.hash=b.dataset.v;show(b.dataset.v)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* ---------- wall ---------- */
+const board=$('#board'),els=new Map();
+function renderWall(){
+ const ns=[...data.notes].sort((a,b)=>(a.z||0)-(b.z||0));
+ const seen=new Set();
+ ns.forEach((n,i)=>{seen.add(n.id);let el=els.get(n.id);
+  const src=imgSrc(n),sig=[n.text,n.name,n.c,src.length,src.slice(-24)].join('|');
+  if(!el){el=document.createElement('div');el.className='note'+(mode!=='api'||mine.has(n.id)?' mine':'');el.dataset.id=n.id;board.append(el);els.set(n.id,el);bindDrag(el)}
+  if(el._sig!==sig){el._sig=sig;el.textContent='';
+   const pin=document.createElement('i');pin.className='pin';el.append(pin);
+   if(src){const im=new Image();im.src=src;im.alt='手寫便條';im.draggable=false;el.append(im)}
+   if(n.text){const p=document.createElement('p');p.textContent=n.text;el.append(p)}
+   const f=document.createElement('div');f.className='nf';f.textContent='— '+(n.name||'匿名');el.append(f)}
+  if(!el.classList.contains('drag')){el.style.left=clampN(n.x,0,90)+'%';el.style.top=clampN(n.y,0,82)+'%'}
+  el.style.setProperty('--r',clampN(n.r,-8,8)+'deg');el.style.background=PAPER[n.c]||PAPER[0];el.style.zIndex=i+1});
+ for(const [id,el] of els)if(!seen.has(id)){el.remove();els.delete(id)}
+ $('#wallEmpty').hidden=ns.length>0||(mode==='db'&&!loaded.notes);
+ $('#wallSample').hidden=!ns.some(n=>n.sample);$('#hudNote').textContent=ns.length}
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
+function bindDrag(el){let sx,sy,ox,oy,moved=false,r,active=false,fixed=false;
+ el.addEventListener('pointerdown',e=>{if(e.button)return;active=true;fixed=mode==='api'&&!mine.has(el.dataset.id);r=board.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;moved=false;el.setPointerCapture(e.pointerId);if(!fixed){el.classList.add('drag');el.style.zIndex=999}});
+ el.addEventListener('pointermove',e=>{if(!active||fixed)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+  el.style.left=clampN((ox+dx)/r.width*100,0,90)+'%';el.style.top=clampN((oy+dy)/r.height*100,0,82)+'%'});
+ const end=()=>{if(!active)return;active=false;const was=el.classList.contains('drag');el.classList.remove('drag');const id=el.dataset.id;
+  if(moved&&was){const x=+parseFloat(el.style.left).toFixed(2),y=+parseFloat(el.style.top).toFixed(2),z=Date.now();const n=data.notes.find(o=>o.id===id);if(n){n.x=x;n.y=y;n.z=z}patch('notes',id,{x,y,z});renderWall()}
+  else openNote(id)};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key==='Enter')openNote(el.dataset.id)})}
+
+/* ---------- modals ---------- */
+const open=id=>{$(id).classList.add('on')},close=()=>{for(const o of document.querySelectorAll('.ov'))o.classList.remove('on')};
+for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',close);
+for(const o of document.querySelectorAll('.ov'))o.addEventListener('click',e=>{if(e.target===o)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+let viewing=null,armed=false;
+function setDel(col,id){viewing={col,id};armed=false;$('#delBtn').textContent='刪除';$('#delBtn').hidden=mode==='api'}
+$('#delBtn').addEventListener('click',()=>{if(!viewing)return;if(!armed){armed=true;$('#delBtn').textContent='再按一次確認刪除';return}
+ remove(viewing.col,viewing.id);close()});
+function openNote(id){const n=data.notes.find(o=>o.id===id);if(!n)return;const b=$('#viewBody');b.textContent='';
+ const big=document.createElement('div');big.className='big';big.style.background=PAPER[n.c]||PAPER[0];
+ const pin=document.createElement('i');pin.className='pin';big.append(pin);
+ {const src=imgSrc(n);if(src){const im=new Image();im.src=src;im.alt='手寫便條';big.append(im)}}
+ if(n.text){const p=document.createElement('p');p.textContent=n.text;big.append(p)}
+ const m=document.createElement('div');m.className='meta';m.textContent='— '+(n.name||'匿名')+(fmt(n.t)?'　'+fmt(n.t):'');big.append(m);
+ b.append(big);setDel('notes',id);open('#ovView')}
+
+/* ---------- compose note ---------- */
+let nMode='draw',nPaper=0,pen='#222',inked=false,photo=null;
+const cv=$('#cv'),cx=cv.getContext('2d');
+function clearPad(){cx.clearRect(0,0,cv.width,cv.height);inked=false;$('#ph').hidden=false}
+$('#paperSeg').innerHTML=PAPER.map((c,i)=>`<button class="sw" style="background:${c}" data-p="${i}" aria-pressed="${i===0}" aria-label="紙色${i+1}"></button>`).join('');
+$('#paperSeg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;nPaper=+b.dataset.p;
+ for(const s of $('#paperSeg').children)s.setAttribute('aria-pressed',s===b);$('#pad').style.background=PAPER[nPaper];$('#prevBox').style.background=PAPER[nPaper]});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;nMode=b.dataset.m;
+ for(const s of $('#modeSeg').children)s.setAttribute('aria-pressed',s===b);
+ $('#mDraw').hidden=nMode!=='draw';$('#mPhoto').hidden=nMode!=='photo';$('#mType').hidden=nMode!=='type'});
+for(const s of document.querySelectorAll('[data-pen]'))s.addEventListener('click',()=>{pen=s.dataset.pen;for(const o of document.querySelectorAll('[data-pen]'))o.setAttribute('aria-pressed',o===s)});
+$('#clr').addEventListener('click',clearPad);
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+let drawing=false;
+cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);const p=pt(e);cx.strokeStyle=pen;cx.lineWidth=6;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+.1,p.y+.1);cx.stroke();inked=true;$('#ph').hidden=true});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);cx.lineTo(p.x,p.y);cx.stroke()});
+const stop=()=>{drawing=false};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{const url=URL.createObjectURL(f);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+  const k=Math.min(1,520/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);photo=c.toDataURL('image/jpeg',.74);
+  const box=$('#prevBox');box.textContent='';const p=new Image();p.src=photo;p.alt='便條預覽';p.style.cssText='max-width:100%;max-height:100%';box.append(p)}
+ catch(err){toast('這張圖片讀不出來，換一張試試')}});
+$('#newNote').addEventListener('click',()=>{clearPad();photo=null;$('#file').value='';$('#nText').value='';
+ $('#prevBox').innerHTML='<span class="ph" style="position:static">拍下手寫便條後上傳</span>';$('#pad').style.background=PAPER[nPaper];$('#prevBox').style.background=PAPER[nPaper];open('#ovNote')});
+$('#postNote').addEventListener('click',async()=>{
+ const n={id:newId(),name:$('#nName').value.trim().slice(0,20),c:nPaper,x:+(30+Math.random()*30).toFixed(2),y:+(25+Math.random()*35).toFixed(2),r:+(Math.random()*10-5).toFixed(1),z:Date.now(),t:Date.now()};
+ if(nMode==='draw'){if(!inked){toast('先在便條上寫點什麼吧');return}const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const g=c2.getContext('2d');g.fillStyle=PAPER[nPaper];g.fillRect(0,0,c2.width,c2.height);g.drawImage(cv,0,0);n.img=c2.toDataURL('image/jpeg',.85)}
+ else if(nMode==='photo'){if(!photo){toast('請先選一張便條照片');return}n.img=photo}
+ else{const t=$('#nText').value.trim();if(!t){toast('先寫下你的回憶吧');return}n.text=t.slice(0,120)}
+ const bt=$('#postNote');bt.disabled=true;bt.textContent='上傳中…';try{await put('notes',n);close();toast('貼好了！按住它就能拖到你想要的位置')}catch(e){}finally{bt.disabled=false;bt.textContent='貼上去'}});
+
+/* ---------- jar ---------- */
+let kind='marble',filter=null,known=null;
+$('#picks').innerHTML=KINDS.map(([k,l])=>`<button class="pick" data-k="${k}" aria-pressed="${k===kind}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-${k}"/></svg>${l}</button>`).join('');
+$('#picks').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;
+ for(const s of $('#picks').children)s.setAttribute('aria-pressed',s===b);$('#otherWrap').hidden=kind!=='other'});
+function build(s){const cx=210,cy=290,R=160,o=[];let row=0;
+ for(let y=cy+R-s*.55;y>cy-R+s*.5;y-=s*.8,row++){const w=Math.sqrt(Math.max(0,R*R-(y-cy)**2))-s*.45;const off=row%2?s/2:0;const r=[];
+  for(let x=cx-w+off;x<=cx+w+.1;x+=s)r.push({x,y,s,h:hash(Math.round(x)+'-'+row)});r.sort((a,b)=>a.h-b.h);o.push(...r)}
+ return o}
+function slots(n){let s=54,o;do{o=build(s);s-=3}while(o.length<n&&s>12);return o}
+let stirring=false,pend=false;
+function renderJar(){if(stirring){pend=true;return}
+ const its=[...data.items].filter(o=>okId(o.id)).sort((a,b)=>(a.t||0)-(b.t||0));
+ const sl=slots(its.length);const first=known===null;const prev=known||new Set();known=new Set(its.map(i=>i.id));
+ $('#items').innerHTML=its.map((it,i)=>{const p=sl[i];if(!p)return'';const k=KN[it.kind]?it.kind:'other';const rot=hash(it.id)%50-25;
+  const isNew=!first&&!prev.has(it.id);
+  return `<g class="it${isNew?' drop':''}${filter===k?' hl':''}" data-id="${it.id}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(it.kind==='other'&&it.label?it.label:KN[k])}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><g class="in"><use href="#k-${k}" x="${-p.s/2}" y="${-p.s/2}" width="${p.s}" height="${p.s}" transform="rotate(${rot})"/></g></g>`}).join('');
+ $('#jar').classList.toggle('dim',!!filter);
+ $('#cnt').textContent=its.length;$('#hudJar').textContent=its.length;
+ const counts={};for(const it of its){const k=KN[it.kind]?it.kind:'other';counts[k]=(counts[k]||0)+1}
+ $('#legend').innerHTML=KINDS.filter(([k])=>counts[k]).map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${filter===k}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-${k}"/></svg>${l} ${counts[k]}</button>`).join('');
+ $('#jarSample').hidden=!its.some(i=>i.sample)}
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;filter=filter===b.dataset.k?null:b.dataset.k;renderJar()});
+function openItem(id,won){const it=data.items.find(o=>o.id===id);if(!it)return;const k=KN[it.kind]?it.kind:'other';
+ $('#viewBody').innerHTML=`${won?'<div class="won">抽到了！</div>':''}<div class="itv"><div class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-${k}"/></svg></div><div><h2 style="margin:0 0 6px">${esc(k==='other'&&it.label?it.label:KN[k])}</h2><p>${esc(it.msg||'（沒有留言）')}</p><div class="meta">— ${esc(it.name||'匿名')}${fmt(it.t)?'　'+fmt(it.t):''}</div></div></div>`;
+ setDel('items',id);open('#ovView')}
+$('#items').addEventListener('click',e=>{const g=e.target.closest('.it');if(g)openItem(g.dataset.id)});
+$('#items').addEventListener('keydown',e=>{const g=e.target.closest('.it');if(g&&e.key==='Enter')openItem(g.dataset.id)});
+$('#addItem').addEventListener('click',async()=>{const msg=$('#iMsg').value.trim();if(!msg){toast('寫一句話給這個物件吧');return}
+ const it={id:newId(),kind,name:$('#iName').value.trim().slice(0,20),msg:msg.slice(0,140),t:Date.now()};
+ if(kind==='other'){const l=$('#otherName').value.trim();if(!l){toast('寫下這是什麼東西');return}it.label=l.slice(0,12)}
+ const bt=$('#addItem');bt.disabled=true;bt.textContent='放進去中…';try{await put('items',it);$('#iMsg').value='';$('#otherName').value='';toast('放進記憶罐了！')}catch(e){}finally{bt.disabled=false;bt.textContent='放進記憶罐'}});
+
+$('#lotto').addEventListener('click',()=>{
+ if(stirring)return;const its=data.items.filter(o=>okId(o.id));
+ if(!its.length){toast('罐子還是空的，先放一個回憶吧');return}
+ filter=null;renderJar();stirring=true;
+ const jar=$('#jar'),r=()=>Math.random()*2-1;
+ for(const g of jar.querySelectorAll('.it')){g.classList.remove('drop');const s=g.querySelector('.in').style;
+  s.setProperty('--dx',(r()*14).toFixed(1)+'px');s.setProperty('--dy',(r()*18).toFixed(1)+'px');s.setProperty('--rr',(r()*40).toFixed(0)+'deg');s.setProperty('--du',(.16+Math.random()*.24).toFixed(2)+'s')}
+ jar.classList.add('stir');$('#bubble').textContent='攪呀攪……會抽到誰的回憶呢？';
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>{jar.classList.remove('stir');
+  const pick=its[Math.floor(Math.random()*its.length)];const k=KN[pick.kind]?pick.kind:'other';
+  const g=jar.querySelector('.it[data-id="'+pick.id+'"]');const fig=$('#jarfig'),fr=fig.getBoundingClientRect();
+  const gr=g?g.getBoundingClientRect():{left:fr.left+fr.width/2-20,top:fr.top+fr.height/2-20,width:40,height:40};
+  const pz=document.createElement('div');pz.className='prize';pz.innerHTML='<svg viewBox="0 0 40 40"><use href="#k-'+k+'"/></svg>';fig.append(pz);
+  if(g)g.style.opacity='0';
+  const sx=gr.left-fr.left+gr.width/2-20,sy=gr.top-fr.top+gr.height/2-20,ex=fr.width/2-20,ey=-20;
+  const done=()=>{pz.remove();if(g)g.style.opacity='';stirring=false;$('#bubble').textContent='再抽一次看看？';if(pend){pend=false;renderJar()}openItem(pick.id,true)};
+  if(reduce||!pz.animate){done();return}
+  const a=pz.animate([{transform:`translate(${sx}px,${sy}px) scale(1)`},{transform:`translate(${(sx+ex)/2}px,${ey-70}px) scale(2.2) rotate(200deg)`,offset:.6},{transform:`translate(${ex}px,${ey}px) scale(3) rotate(360deg)`}],{duration:1100,easing:'cubic-bezier(.3,.9,.4,1)',fill:'forwards'});
+  a.onfinish=()=>setTimeout(done,300);
+ },reduce?200:1900)});
+
+function renderAll(){renderWall();renderJar()}
+if(API){mode='api';$('#mode').textContent='讀取中…';load();setInterval(()=>{if(!document.hidden&&!stirring&&!document.querySelector('.note.drag'))load()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
+else{startLocal();$('#ro').hidden=false}
+}
+
+</script>
+</body>
+</html>
