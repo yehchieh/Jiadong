@@ -7,7 +7,7 @@
 <meta name="description" content="最前面有尪仔標轉盤，可轉到記憶翻翻樂、尪仔標猜拳、尪仔標戰鬥三種小遊戲。再發商店的社區回憶互動頁，做成溫暖卡通遊戲介面的樣子。一面木框軟木板可以手寫、拍照或打字貼上便條紙並拖曳到想要的位置；一台扭蛋機造型的記憶罐依大家選的柑仔店物件（彈珠、算盤、賒帳簿、糖果等）累積，點物件看留言，還能像樂透一樣攪一攪、隨機抽出一個回憶。像雜貨店櫃檯、社區記憶牆、扭蛋抽獎。">
 <script>
   /* ↓↓↓ 把 Google Apps Script 部署後的「網頁應用程式網址」貼在引號裡 ↓↓↓ */
-  window.ZAIFA_API = 'https://script.google.com/macros/s/AKfycbzihb3u6gJCEjrHzFR8igWCeW6w4tIZx1Fe_WEW3xa-dMLaghvDp7vmgaZ43vSGSRAs/exec';
+  window.ZAIFA_API = '';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
@@ -477,7 +477,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#g2').hidden&&!$('#games
 <section class="band view" id="v-wall" style="padding-top:0">
   <div class="pnl sheet" data-tag="茄苳 回憶牆">
     <div class="bar">
-      <p>每一張便條都是一段再發商店的回憶。寫好後它會出現在板子上，按住拖曳到你想貼的位置；點任何一張都可以放大看。</p>
+      <p>每一張便條都是一段再發商店的回憶。寫好後它會出現在板子上，按住拖曳到你想貼的位置。點一下自己的便條，拖右上角可以轉方向、拖右下角可以調大小；再點一次放大看。</p>
       <button class="btn" id="newNote">＋ 寫一張便條</button>
     </div>
     <p class="swipe" style="display:none;margin:-8px 0 12px;font-size:14px;opacity:.75">← 板子可以左右滑動，看整面回憶牆 →</p>
@@ -735,20 +735,35 @@ function renderWall(){
    const pin=document.createElement('i');pin.className='pin';el.append(pin);
    if(src){const im=new Image();im.src=src;im.alt='手寫便條';im.draggable=false;el.append(im)}
    if(n.text){const p=document.createElement('p');p.textContent=n.text;el.append(p)}
-   const f=document.createElement('div');f.className='nf';f.textContent='— '+(n.name||'匿名');el.append(f)}
+   const f=document.createElement('div');f.className='nf';f.textContent='— '+(n.name||'匿名');el.append(f);el.insertAdjacentHTML('beforeend','<span class="hd" data-h="rot" aria-label="旋轉"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18 2v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hd" data-h="size" aria-label="縮放"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 11v8h-8M5 13V5h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')}
   if(!el.classList.contains('drag')){el.style.left='min('+clampN(n.x,0,90)+'%, calc(100% - var(--nw)))';el.style.top='min('+clampN(n.y,0,82)+'%, calc(100% - var(--nh)))'}
-  el.style.setProperty('--r',clampN(n.r,-8,8)+'deg');el.style.backgroundColor=PAPER[n.c]||PAPER[0];el.style.zIndex=i+1});
+  el.style.setProperty('--r',clampN(n.r,-45,45)+'deg');el.style.setProperty('--s',clampN(n.s||1,.5,2));el.style.backgroundColor=PAPER[n.c]||PAPER[0];el.style.zIndex=i+1});
  for(const [id,el] of els)if(!seen.has(id)){el.remove();els.delete(id)}
  $('#wallEmpty').hidden=ns.length>0||(mode==='db'&&!loaded.notes);
  $('#wallSample').hidden=!ns.some(n=>n.sample);$('#hudNote').textContent=ns.length}
 const clampN=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
-function bindDrag(el){let sx,sy,ox,oy,moved=false,r,active=false,fixed=false;
+let selId=null;
+const canEdit=id=>mode!=='api'||mine.has(id);
+function select(id){selId=id;for(const [k,e] of els)e.classList.toggle('sel',k===id)}
+board.addEventListener('pointerdown',e=>{if(!e.target.closest('.note'))select(null)});
+function bindHandles(el){
+ el.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.stopImmediatePropagation();e.preventDefault();
+  const id=el.dataset.id,n=data.notes.find(o=>o.id===id);if(!n)return;
+  const rc=el.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
+  const r0=Number(n.r)||0,s0=Number(n.s)||1,a0=Math.atan2(e.clientY-cy,e.clientX-cx),d0=Math.hypot(e.clientX-cx,e.clientY-cy)||1,kind=h.dataset.h;
+  let r=r0,sc=s0;el.classList.add('adj');try{h.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{if(kind==='rot'){r=Math.max(-45,Math.min(45,r0+(Math.atan2(ev.clientY-cy,ev.clientX-cx)-a0)*180/Math.PI));el.style.setProperty('--r',r.toFixed(1)+'deg')}
+   else{sc=Math.max(.5,Math.min(2,s0*Math.hypot(ev.clientX-cx,ev.clientY-cy)/d0));el.style.setProperty('--s',sc.toFixed(2))}};
+  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);el.classList.remove('adj');
+   const p={r:+r.toFixed(1),s:+sc.toFixed(2),z:Date.now()};try{Object.assign(n,p)}catch(_){}patch('notes',id,p)};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)},true)}
+function bindDrag(el){bindHandles(el);let sx,sy,ox,oy,moved=false,r,active=false,fixed=false;
  el.addEventListener('pointerdown',e=>{if(e.button)return;active=true;fixed=mode==='api'&&!mine.has(el.dataset.id);r=board.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;moved=false;el.setPointerCapture(e.pointerId);if(!fixed){el.classList.add('drag');el.style.zIndex=999}});
  el.addEventListener('pointermove',e=>{if(!active||fixed)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
   el.style.left=clampN((ox+dx)/r.width*100,0,100-el.offsetWidth/r.width*100)+'%';el.style.top=clampN((oy+dy)/r.height*100,0,100-el.offsetHeight/r.height*100)+'%'});
  const end=()=>{if(!active)return;active=false;const was=el.classList.contains('drag');el.classList.remove('drag');const id=el.dataset.id;
   if(moved&&was){const x=+(el.offsetLeft/board.clientWidth*100).toFixed(2),y=+(el.offsetTop/board.clientHeight*100).toFixed(2),z=Date.now();const n=data.notes.find(o=>o.id===id);if(n){n.x=x;n.y=y;n.z=z}patch('notes',id,{x,y,z});renderWall()}
-  else openNote(id)};
+  else{if(canEdit(id)&&selId!==id)select(id);else openNote(id)}};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
  el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key==='Enter')openNote(el.dataset.id)})}
 
@@ -970,6 +985,17 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:400;op
  .frame{overflow:hidden}
  .seg button{padding:4px 12px}
 }
+/* ---- 便條旋轉縮放 ---- */
+.note{transform:rotate(var(--r,0deg)) scale(var(--s,1))}
+.note:hover{transform:rotate(var(--r,0deg)) scale(var(--s,1)) translateY(-3px)}
+.note.drag{transform:rotate(var(--r,0deg)) scale(calc(var(--s,1) * 1.06))}
+@keyframes sway{to{transform:rotate(calc(var(--r,0deg) + 1.6deg)) scale(var(--s,1))}}
+.note.sel,.note.adj{animation:none!important;outline:3px dashed #ef6b4a;outline-offset:5px;z-index:900!important}
+.hd{display:none;position:absolute;width:32px;height:32px;padding:4px;border-radius:50%;background:#fff;border:3px solid #ef6b4a;color:#ef6b4a;box-shadow:0 3px 0 #0003;touch-action:none;z-index:3;cursor:grab;transform:scale(calc(1 / var(--s,1)))}
+.hd svg{width:100%;height:100%;display:block}
+.note.sel .hd{display:block}
+.hd[data-h=rot]{top:-18px;right:-18px}.hd[data-h=size]{bottom:-18px;right:-18px;cursor:nwse-resize}
+@media(max-width:600px){.hd{width:28px;height:28px;padding:3px}.hd[data-h=rot]{top:-15px;right:-15px}.hd[data-h=size]{bottom:-15px;right:-15px}}
 /* 彩帶 */
 .cf{position:fixed;width:11px;height:7px;border-radius:2px;z-index:300;pointer-events:none}
 .cf.st{width:15px;height:15px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
