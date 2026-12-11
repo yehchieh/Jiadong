@@ -7,7 +7,7 @@
 <meta name="description" content="最前面有尪仔標轉盤，可轉到記憶翻翻樂、尪仔標猜拳、尪仔標戰鬥三種小遊戲。再發商店的社區回憶互動頁，做成溫暖卡通遊戲介面的樣子。一面木框軟木板可以手寫、拍照或打字貼上便條紙並拖曳到想要的位置；一台扭蛋機造型的記憶罐依大家選的柑仔店物件（彈珠、算盤、賒帳簿、糖果等）累積，點物件看留言，還能像樂透一樣攪一攪、隨機抽出一個回憶。像雜貨店櫃檯、社區記憶牆、扭蛋抽獎。">
 <script>
   /* ↓↓↓ 把 Google Apps Script 部署後的「網頁應用程式網址」貼在引號裡 ↓↓↓ */
-  window.ZAIFA_API = 'https://script.google.com/macros/s/AKfycbzihb3u6gJCEjrHzFR8igWCeW6w4tIZx1Fe_WEW3xa-dMLaghvDp7vmgaZ43vSGSRAs/exec';
+  window.ZAIFA_API = '';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ button{cursor:pointer}
 .wood{position:relative;background:linear-gradient(#cf8a4b,#a9622e);border:4px solid var(--wood-d);border-radius:28px;padding:14px;box-shadow:inset 0 4px 0 #e8ad73,inset 0 -4px 0 #7a4019,0 8px 0 #6b3815,0 18px 30px #6b381533}
 .wood::before,.wood::after{content:"";position:absolute;top:-10px;width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 35% 35%,#fff0a8,#f0b93a 55%,#b9790f);border:3px solid var(--wood-d);z-index:3}
 .wood::before{left:-10px}.wood::after{right:-10px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -274,7 +274,7 @@ button{cursor:pointer}
 <script>
 {
 const $=s=>document.querySelector(s);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce=false;
 const GAMES=[
  {n:'茄苳記憶翻翻樂',s:'翻翻樂',ic:'k-lucky',c:'#ef6b4a',d:'12 張尪仔標背面朝上，一次翻兩張，找出圖案一樣的一對。配對成功時，會跳出一段村民寫在記憶罐裡的回憶。'},
  {n:'尪仔標猜拳',s:'猜拳',ic:'h-scissors',c:'#ffd04a',d:'出石頭、剪刀或布的尪仔標，跟再發頭家比一比，先贏三次的人就收下對方的尪仔標！'},
@@ -794,7 +794,7 @@ $('#lotto').addEventListener('click',()=>{
  for(const g of jar.querySelectorAll('.it')){g.classList.remove('drop');const s=g.querySelector('.in').style;
   s.setProperty('--dx',(r()*14).toFixed(1)+'px');s.setProperty('--dy',(r()*18).toFixed(1)+'px');s.setProperty('--rr',(r()*40).toFixed(0)+'deg');s.setProperty('--du',(.16+Math.random()*.24).toFixed(2)+'s')}
  jar.classList.add('stir');$('#bubble').textContent='喀啦喀啦……會掉出誰的回憶呢？';
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduce=false;
  setTimeout(()=>{jar.classList.remove('stir');
   const pick=its[Math.floor(Math.random()*its.length)];const k=KN[pick.kind]?pick.kind:'other';
   const g=jar.querySelector('.it[data-id="'+pick.id+'"]');const fig=$('#jarfig'),fr=fig.getBoundingClientRect();
