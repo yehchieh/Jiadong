@@ -111,8 +111,12 @@ window.zaifaBurstEl=function(el,n){if(!el)return;const r=el.getBoundingClientRec
  .tab[aria-selected=true]{top:3px}
  .sheet{border-radius:0 0 22px 22px;border-width:3px}
  .bar p{font-size:15px}
- .board{width:max(100%,720px)}.note{width:128px}
- .swipe{display:block!important}
+ .board{width:100%;aspect-ratio:3/4;overflow:hidden;--nw:25%;--nh:24%}
+ .note{min-height:0;padding:12px 6px 6px;border-width:2px}
+ .note p{font-size:12px;line-height:1.35;-webkit-line-clamp:5}
+ .note .nf{font-size:10px;margin-top:3px}
+ .pin{width:14px;height:14px;margin-left:-7px;top:-6px}
+ .frame{overflow:hidden}
 }
 </style>
 <div class="band" style="padding-bottom:0">
@@ -333,12 +337,12 @@ const back=()=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47"
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- wheel ---------- */
-const W=$('#wheel');{let s='<circle r="196" fill="#a9622e" stroke="#6b3815" stroke-width="5"/>';const N=6,R=172;
+const W=$('#wheel');{let s='<defs><radialGradient id="segsh"><stop offset=".25" stop-color="#fff" stop-opacity=".35"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5b3414" stop-opacity=".25"/></radialGradient><linearGradient id="rimg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d08a4c"/><stop offset=".5" stop-color="#a9622e"/><stop offset="1" stop-color="#7a4019"/></linearGradient></defs><circle r="196" fill="url(#rimg)" stroke="#5b3414" stroke-width="6"/><circle r="176" fill="none" stroke="#ffd04a" stroke-width="3"/>';const N=6,R=172;
  for(let i=0;i<N;i++){const a0=(-90+60*i)*Math.PI/180,a1=(-90+60*(i+1))*Math.PI/180,g=GAMES[i%3];
-  s+=`<path d="M0 0L${(R*Math.cos(a0)).toFixed(1)} ${(R*Math.sin(a0)).toFixed(1)}A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}Z" fill="${g.c}" stroke="#8a4c20" stroke-width="4"/>`;
-  s+=`<g transform="rotate(${60*i+30})"><text y="-128" text-anchor="middle" font-size="27" fill="#5b3414" font-family="Huninn,sans-serif">${g.s}</text><g transform="translate(0,-82) scale(.46)">${face(g.ic,'#fff').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`}
+  s+=`<path d="M0 0L${(R*Math.cos(a0)).toFixed(1)} ${(R*Math.sin(a0)).toFixed(1)}A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}Z" fill="${g.c}" stroke="#8a4c20" stroke-width="4"/><path d="M0 0L${(R*Math.cos(a0)).toFixed(1)} ${(R*Math.sin(a0)).toFixed(1)}A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}Z" fill="url(#segsh)"/>`;
+  s+=`<g transform="rotate(${60*i+30})"><text y="-124" text-anchor="middle" font-size="34" fill="#5b3414" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-family="Huninn,sans-serif" letter-spacing="2">${g.s}</text><g transform="translate(0,-82) scale(.46)">${face(g.ic,'#fff').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`}
  for(let i=0;i<18;i++){const a=i*20*Math.PI/180;s+=`<circle class="bulb${i%2?' b':''}" cx="${(185*Math.cos(a)).toFixed(1)}" cy="${(185*Math.sin(a)).toFixed(1)}" r="6" fill="#ffd04a" stroke="#6b3815" stroke-width="2"/>`}
- W.innerHTML=s}
+ s+='<circle r="172" fill="none" stroke="#5b3414" stroke-width="4"/><circle r="58" fill="none" stroke="#fff6e2" stroke-width="6" opacity=".7"/>';W.innerHTML=s}
 let rot=0,spinning=false,picked=null;
 function choose(i){picked=i;const g=GAMES[i];$('#spinTitle').textContent='轉到了：'+g.n+'！';$('#spinDesc').textContent=g.d;$('#modeT').textContent='玩「'+g.s+'」，要怎麼對戰？';$('#modeBox').hidden=false}
 function spin(){if(spinning)return;spinning=true;picked=null;$('#modeBox').hidden=true;
@@ -457,7 +461,8 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#g2').hidden&&!$('#games
 .bar p{margin:0;max-width:60ch}
 .frame{overflow-x:auto;border-radius:16px;box-shadow:inset 0 4px 10px #0004;background:#c39a62}
 .board{position:relative;width:max(100%,960px);aspect-ratio:16/10;background-color:#d2a66b;background-image:radial-gradient(#b0814b 1px,transparent 1.6px),radial-gradient(#e6c28e 1px,transparent 1.6px);background-size:13px 13px,19px 19px;background-position:0 0,6px 9px}
-.note{position:absolute;width:150px;min-height:118px;padding:20px 12px 10px;color:#3a2a16;border:3px solid #0000001f;border-radius:6px 6px 14px 6px;transform:rotate(var(--r,0deg));box-shadow:0 6px 0 #00000022,0 10px 16px #0003;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow .2s,transform .2s}
+.board{--nw:150px;--nh:118px}
+.note{position:absolute;width:var(--nw);min-height:118px;padding:20px 12px 10px;color:#3a2a16;border:3px solid #0000001f;border-radius:6px 6px 14px 6px;transform:rotate(var(--r,0deg));box-shadow:0 6px 0 #00000022,0 10px 16px #0003;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow .2s,transform .2s}
 .note.mine{cursor:grab}
 .note:hover{transform:rotate(var(--r,0deg)) translateY(-3px)}
 .note.drag{cursor:grabbing;transform:rotate(0) scale(1.08);box-shadow:0 22px 30px #0004;transition:none}
@@ -645,11 +650,12 @@ textarea.in-t{min-height:92px;resize:vertical}
 </style>
 <div class="ov" id="ovNote"><div class="card pnl" role="dialog" aria-modal="true" aria-labelledby="hN">
   <h2 id="hN">寫一張回憶便條</h2>
-  <div class="seg" id="modeSeg"><button data-m="draw" aria-pressed="true">手寫</button><button data-m="photo" aria-pressed="false">上傳便條照片</button><button data-m="type" aria-pressed="false">打字</button></div>
-  <div id="mDraw"><div class="pad" id="pad"><div class="ph" id="ph">用手指或滑鼠在這裡寫</div><canvas id="cv" width="600" height="450"></canvas></div>
-    <div class="tools"><span style="font-size:15px">筆色</span><button class="sw" style="background:#222" data-pen="#222" aria-pressed="true" aria-label="黑色"></button><button class="sw" style="background:#1d4fa0" data-pen="#1d4fa0" aria-pressed="false" aria-label="藍色"></button><button class="sw" style="background:#c0392b" data-pen="#c0392b" aria-pressed="false" aria-label="紅色"></button><button class="btn ghost" id="clr" style="margin-left:auto;min-height:42px;font-size:16px">清除</button></div></div>
-  <div id="mPhoto" hidden><input type="file" accept="image/*" id="file" class="in-t"><div class="pad" style="margin-top:8px;display:grid;place-items:center" id="prevBox"><span class="ph" style="position:static">拍下手寫便條後上傳</span></div></div>
-  <div id="mType" hidden><textarea class="in-t" id="nText" maxlength="120" placeholder="寫下你和再發商店的回憶…"></textarea></div>
+  <div class="seg" id="modeSeg"><button data-m="draw" aria-pressed="true">手寫・畫畫</button><button data-m="photo" aria-pressed="false">照片＋塗鴉</button><button data-m="type" aria-pressed="false">打字</button></div>
+  <div id="mPhoto" hidden class="tools" style="margin:0 0 10px"><label class="btn ghost filebtn">選一張照片<input type="file" accept="image/*" id="file" hidden></label><span style="font-size:14px;opacity:.75">選好後可以直接在照片上畫畫</span></div>
+  <div id="mDraw"><div class="pad" id="pad"><canvas id="bgcv" width="600" height="450"></canvas><canvas id="cv" width="600" height="450"></canvas><div class="ph" id="ph">用手指在這裡寫字、畫畫</div></div>
+    <div class="tools pens" id="pens" aria-label="筆的顏色"></div>
+    <div class="tools"><span class="tl">粗細</span><button class="sz" data-w="4" aria-pressed="false" aria-label="細"><i style="width:6px;height:6px"></i></button><button class="sz" data-w="9" aria-pressed="true" aria-label="中"><i style="width:11px;height:11px"></i></button><button class="sz" data-w="18" aria-pressed="false" aria-label="粗"><i style="width:18px;height:18px"></i></button><span style="flex:1"></span><button class="tbtn" id="eraser" aria-pressed="false">橡皮擦</button><button class="tbtn" id="undo">復原</button><button class="tbtn" id="clr">清除</button></div></div>
+  <div id="capWrap"><label class="f" for="nText" id="capLabel">加一句話（可留空）</label><textarea class="in-t" id="nText" maxlength="120" placeholder="寫下你和再發商店的回憶…"></textarea></div>
   <label class="f">便條紙顏色</label>
   <div class="tools" id="paperSeg"></div>
   <label class="f" for="nName">署名（可留空）</label><input class="in-t" id="nName" maxlength="20" placeholder="例如：隔壁的阿明">
@@ -724,14 +730,14 @@ function renderWall(){
  const seen=new Set();
  ns.forEach((n,i)=>{seen.add(n.id);let el=els.get(n.id);
   const src=imgSrc(n),sig=[n.text,n.name,n.c,src.length,src.slice(-24)].join('|');
-  if(!el){el=document.createElement('div');el.className='note'+(mode!=='api'||mine.has(n.id)?' mine':'');el.dataset.id=n.id;board.append(el);els.set(n.id,el);bindDrag(el)}
+  if(!el){el=document.createElement('div');el.className='note'+(hash(n.id)%3===0?' tape':'')+(mode!=='api'||mine.has(n.id)?' mine':'');el.dataset.id=n.id;board.append(el);els.set(n.id,el);bindDrag(el)}
   if(el._sig!==sig){el._sig=sig;el.textContent='';
    const pin=document.createElement('i');pin.className='pin';el.append(pin);
    if(src){const im=new Image();im.src=src;im.alt='手寫便條';im.draggable=false;el.append(im)}
    if(n.text){const p=document.createElement('p');p.textContent=n.text;el.append(p)}
    const f=document.createElement('div');f.className='nf';f.textContent='— '+(n.name||'匿名');el.append(f)}
-  if(!el.classList.contains('drag')){el.style.left=clampN(n.x,0,90)+'%';el.style.top=clampN(n.y,0,82)+'%'}
-  el.style.setProperty('--r',clampN(n.r,-8,8)+'deg');el.style.background=PAPER[n.c]||PAPER[0];el.style.zIndex=i+1});
+  if(!el.classList.contains('drag')){el.style.left='min('+clampN(n.x,0,90)+'%, calc(100% - var(--nw)))';el.style.top='min('+clampN(n.y,0,82)+'%, calc(100% - var(--nh)))'}
+  el.style.setProperty('--r',clampN(n.r,-8,8)+'deg');el.style.backgroundColor=PAPER[n.c]||PAPER[0];el.style.zIndex=i+1});
  for(const [id,el] of els)if(!seen.has(id)){el.remove();els.delete(id)}
  $('#wallEmpty').hidden=ns.length>0||(mode==='db'&&!loaded.notes);
  $('#wallSample').hidden=!ns.some(n=>n.sample);$('#hudNote').textContent=ns.length}
@@ -739,9 +745,9 @@ const clampN=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
 function bindDrag(el){let sx,sy,ox,oy,moved=false,r,active=false,fixed=false;
  el.addEventListener('pointerdown',e=>{if(e.button)return;active=true;fixed=mode==='api'&&!mine.has(el.dataset.id);r=board.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;moved=false;el.setPointerCapture(e.pointerId);if(!fixed){el.classList.add('drag');el.style.zIndex=999}});
  el.addEventListener('pointermove',e=>{if(!active||fixed)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
-  el.style.left=clampN((ox+dx)/r.width*100,0,90)+'%';el.style.top=clampN((oy+dy)/r.height*100,0,82)+'%'});
+  el.style.left=clampN((ox+dx)/r.width*100,0,100-el.offsetWidth/r.width*100)+'%';el.style.top=clampN((oy+dy)/r.height*100,0,100-el.offsetHeight/r.height*100)+'%'});
  const end=()=>{if(!active)return;active=false;const was=el.classList.contains('drag');el.classList.remove('drag');const id=el.dataset.id;
-  if(moved&&was){const x=+parseFloat(el.style.left).toFixed(2),y=+parseFloat(el.style.top).toFixed(2),z=Date.now();const n=data.notes.find(o=>o.id===id);if(n){n.x=x;n.y=y;n.z=z}patch('notes',id,{x,y,z});renderWall()}
+  if(moved&&was){const x=+(el.offsetLeft/board.clientWidth*100).toFixed(2),y=+(el.offsetTop/board.clientHeight*100).toFixed(2),z=Date.now();const n=data.notes.find(o=>o.id===id);if(n){n.x=x;n.y=y;n.z=z}patch('notes',id,{x,y,z});renderWall()}
   else openNote(id)};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
  el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key==='Enter')openNote(el.dataset.id)})}
@@ -765,35 +771,43 @@ function openNote(id){const n=data.notes.find(o=>o.id===id);if(!n)return;const b
  b.append(big);setDel('notes',id);open('#ovView')}
 
 /* ---------- compose note ---------- */
-let nMode='draw',nPaper=0,pen='#222',inked=false,photo=null;
-const cv=$('#cv'),cx=cv.getContext('2d');
-function clearPad(){cx.clearRect(0,0,cv.width,cv.height);inked=false;$('#ph').hidden=false}
+const PENS=['#222222','#ffffff','#e53935','#ff8a00','#ffd600','#43a047','#1e88e5','#8e24aa','#ec407a','#795548'];
+let nMode='draw',nPaper=0,pen=PENS[0],penW=9,erasing=false,inked=false,photoImg=null,hist=[];
+const cv=$('#cv'),cx=cv.getContext('2d'),bg=$('#bgcv'),bx=bg.getContext('2d');
+function drawBg(){bx.fillStyle=PAPER[nPaper];bx.fillRect(0,0,bg.width,bg.height);if(nMode==='photo'&&photoImg)bx.drawImage(photoImg,0,0,bg.width,bg.height)}
+function sizePad(w,h){cv.width=bg.width=w;cv.height=bg.height=h;$('#pad').style.aspectRatio=w+' / '+h;drawBg();cx.clearRect(0,0,w,h);inked=false;hist=[];
+ $('#ph').textContent=nMode==='photo'&&!photoImg?'先選一張照片':'用手指在這裡寫字、畫畫';$('#ph').hidden=nMode==='photo'&&!!photoImg}
+function setMode(m){nMode=m;for(const s of $('#modeSeg').children)s.setAttribute('aria-pressed',s.dataset.m===m);
+ $('#mDraw').hidden=m==='type';$('#mPhoto').hidden=m!=='photo';$('#capLabel').textContent=m==='type'?'寫下你的回憶':'加一句話（可留空）';
+ if(m==='photo'&&photoImg)sizePad(photoImg._w,photoImg._h);else sizePad(600,450)}
+$('#pens').innerHTML=PENS.map((c,i)=>`<button class="sw" style="background:${c}" data-pen="${c}" aria-pressed="${i===0}" aria-label="筆色${i+1}"></button>`).join('');
+$('#pens').addEventListener('click',e=>{const s=e.target.closest('[data-pen]');if(!s)return;pen=s.dataset.pen;erasing=false;$('#eraser').setAttribute('aria-pressed','false');for(const o of $('#pens').children)o.setAttribute('aria-pressed',o===s)});
+for(const z of document.querySelectorAll('.sz'))z.addEventListener('click',()=>{penW=+z.dataset.w;for(const o of document.querySelectorAll('.sz'))o.setAttribute('aria-pressed',o===z)});
+$('#eraser').addEventListener('click',()=>{erasing=!erasing;$('#eraser').setAttribute('aria-pressed',erasing)});
+$('#undo').addEventListener('click',()=>{const h=hist.pop();if(h){cx.putImageData(h,0,0);inked=hist.length>0}});
+$('#clr').addEventListener('click',()=>{if(inked)hist.push(cx.getImageData(0,0,cv.width,cv.height));cx.clearRect(0,0,cv.width,cv.height);inked=false});
 $('#paperSeg').innerHTML=PAPER.map((c,i)=>`<button class="sw" style="background:${c}" data-p="${i}" aria-pressed="${i===0}" aria-label="紙色${i+1}"></button>`).join('');
-$('#paperSeg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;nPaper=+b.dataset.p;
- for(const s of $('#paperSeg').children)s.setAttribute('aria-pressed',s===b);$('#pad').style.background=PAPER[nPaper];$('#prevBox').style.background=PAPER[nPaper]});
-$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;nMode=b.dataset.m;
- for(const s of $('#modeSeg').children)s.setAttribute('aria-pressed',s===b);
- $('#mDraw').hidden=nMode!=='draw';$('#mPhoto').hidden=nMode!=='photo';$('#mType').hidden=nMode!=='type'});
-for(const s of document.querySelectorAll('[data-pen]'))s.addEventListener('click',()=>{pen=s.dataset.pen;for(const o of document.querySelectorAll('[data-pen]'))o.setAttribute('aria-pressed',o===s)});
-$('#clr').addEventListener('click',clearPad);
+$('#paperSeg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;nPaper=+b.dataset.p;for(const s of $('#paperSeg').children)s.setAttribute('aria-pressed',s===b);drawBg()});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
 let drawing=false;
-cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);const p=pt(e);cx.strokeStyle=pen;cx.lineWidth=6;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+.1,p.y+.1);cx.stroke();inked=true;$('#ph').hidden=true});
+cv.addEventListener('pointerdown',e=>{if(nMode==='photo'&&!photoImg){toast('先選一張照片');return}drawing=true;cv.setPointerCapture(e.pointerId);
+ hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>25)hist.shift();
+ const p=pt(e);cx.globalCompositeOperation=erasing?'destination-out':'source-over';cx.strokeStyle=pen;cx.lineWidth=penW*cv.width/520*(erasing?2:1);cx.lineCap=cx.lineJoin='round';
+ cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+.1,p.y+.1);cx.stroke();inked=true;$('#ph').hidden=true});
 cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);cx.lineTo(p.x,p.y);cx.stroke()});
 const stop=()=>{drawing=false};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
 $('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
  try{const url=URL.createObjectURL(f);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
-  const k=Math.min(1,520/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);photo=c.toDataURL('image/jpeg',.74);
-  const box=$('#prevBox');box.textContent='';const p=new Image();p.src=photo;p.alt='便條預覽';p.style.cssText='max-width:100%;max-height:100%';box.append(p)}
+  const k=Math.min(1,720/Math.max(im.width,im.height));im._w=Math.round(im.width*k);im._h=Math.round(im.height*k);photoImg=im;setMode('photo')}
  catch(err){toast('這張圖片讀不出來，換一張試試')}});
-$('#newNote').addEventListener('click',()=>{clearPad();photo=null;$('#file').value='';$('#nText').value='';
- $('#prevBox').innerHTML='<span class="ph" style="position:static">拍下手寫便條後上傳</span>';$('#pad').style.background=PAPER[nPaper];$('#prevBox').style.background=PAPER[nPaper];open('#ovNote')});
+$('#newNote').addEventListener('click',()=>{photoImg=null;$('#file').value='';$('#nText').value='';erasing=false;$('#eraser').setAttribute('aria-pressed','false');setMode('draw');open('#ovNote')});
 $('#postNote').addEventListener('click',async()=>{
  const n={id:newId(),name:$('#nName').value.trim().slice(0,20),c:nPaper,x:+(30+Math.random()*30).toFixed(2),y:+(25+Math.random()*35).toFixed(2),r:+(Math.random()*10-5).toFixed(1),z:Date.now(),t:Date.now()};
- if(nMode==='draw'){if(!inked){toast('先在便條上寫點什麼吧');return}const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const g=c2.getContext('2d');g.fillStyle=PAPER[nPaper];g.fillRect(0,0,c2.width,c2.height);g.drawImage(cv,0,0);n.img=c2.toDataURL('image/jpeg',.85)}
- else if(nMode==='photo'){if(!photo){toast('請先選一張便條照片');return}n.img=photo}
- else{const t=$('#nText').value.trim();if(!t){toast('先寫下你的回憶吧');return}n.text=t.slice(0,120)}
+ const t=$('#nText').value.trim().slice(0,120);if(t)n.text=t;
+ if(nMode==='photo'&&!photoImg){toast('請先選一張照片');return}
+ if(nMode!=='type'&&(inked||nMode==='photo')){const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const g=c2.getContext('2d');g.drawImage(bg,0,0);g.drawImage(cv,0,0);n.img=c2.toDataURL('image/jpeg',.82)}
+ if(!n.img&&!n.text){toast(nMode==='type'?'先寫下你的回憶吧':'先寫字、畫畫或加一句話吧');return}
  const bt=$('#postNote');bt.disabled=true;bt.textContent='上傳中…';try{await put('notes',n);close();window.zaifaBurstEl&&zaifaBurstEl($('#board'),40);toast('貼好了！按住它就能拖到你想要的位置')}catch(e){}finally{bt.disabled=false;bt.textContent='貼上去'}});
 
 /* ---------- jar ---------- */
@@ -918,6 +932,44 @@ body{background:#c4e9f6}
 .note:not(.drag){animation:sway 4s ease-in-out infinite alternate}
 .note:nth-child(3n){animation-duration:5s}.note:nth-child(2n){animation-delay:-2s}
 @keyframes sway{to{transform:rotate(calc(var(--r,0deg) + 1.6deg))}}
+/* ---- 便條編輯器 ---- */
+#bgcv{pointer-events:none}
+.pens{gap:6px;margin-top:10px}.pens .sw{width:32px;height:32px}
+.sz{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--line-d);padding:0}
+.sz i{display:block;border-radius:50%;background:var(--brown)}.sz[aria-pressed=true]{background:var(--yel)}
+.tbtn{min-height:40px;padding:4px 12px;border-radius:99px;border:3px solid var(--line);background:#fff;box-shadow:0 3px 0 var(--line-d);font-size:15px}
+.tbtn[aria-pressed=true]{background:#ffd1dc;border-color:#c2185b}
+.tl{font-size:15px}.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+/* ---- 細節質感 ---- */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:400;opacity:.08;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wood{background-image:repeating-linear-gradient(90deg,#ffffff10 0 2px,#0000 2px 23px,#00000014 23px 25px,#0000 25px 47px),linear-gradient(#cf8a4b,#a9622e)}
+.tab:not([aria-selected=true]){background-image:repeating-linear-gradient(90deg,#ffffff10 0 2px,#0000 2px 19px,#00000014 19px 21px,#0000 21px 37px),linear-gradient(#c27c40,#9d5a28)}
+.counter{background-image:repeating-linear-gradient(90deg,#ffffff14 0 2px,#0000 2px 29px,#0000001a 29px 31px,#0000 31px 53px),linear-gradient(#d99556,#a9622e)}
+.signp{background-image:repeating-linear-gradient(90deg,#ffffff12 0 2px,#0000 2px 17px,#00000014 17px 19px,#0000 19px 31px),linear-gradient(#cf8a4b,#a9622e)}
+.pnl{position:relative}
+.pnl::before{content:"";position:absolute;inset:7px;border:2px dashed #d39a6455;border-radius:inherit;pointer-events:none}
+.inv h2::before,.spinside h2::before,.ghead h2::before,.card h2::before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:.3em;vertical-align:-.04em;background:#ef6b4a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.note{background-image:repeating-linear-gradient(0deg,#0000 0 21px,#0000000c 21px 22px);background-position:0 14px}
+.note::after{content:"";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:6px 0 12px 0;background:linear-gradient(135deg,#0000 47%,#00000026 50%,#fffdf4 53%,#ead9bb)}
+.note.tape .pin{display:none}
+.note.tape::before{content:"";position:absolute;top:-10px;left:22%;width:56%;height:20px;background:#fff6c8c4;border-left:2px dashed #0000001a;border-right:2px dashed #0000001a;transform:rotate(-4deg);box-shadow:0 1px 3px #0002}
+.frame{box-shadow:inset 0 6px 12px #0006,inset 0 0 0 2px #00000022}
+.stall{filter:drop-shadow(0 10px 0 #6b381544)}
+.pick svg,.chip svg,.stat svg{filter:drop-shadow(0 2px 0 #0002)}
+.in-t{background-image:linear-gradient(#fff,#fffaf0)}
+.pad .ph[hidden]{display:none}
+.toast{width:max-content}
+@media(max-width:600px){
+ .board{width:100%;aspect-ratio:3/4;overflow:hidden;--nw:26%;--nh:22%}
+ .note{min-height:0;padding:12px 6px 6px;border-width:2px}
+ .note p{font-size:11.5px;line-height:1.35;-webkit-line-clamp:5}
+ .note .nf{font-size:10px;margin-top:3px}
+ .note .pin{width:14px;height:14px;margin-left:-7px;top:-6px}
+ .note::after{width:14px;height:14px}
+ .note.tape::before{height:14px;top:-7px}
+ .frame{overflow:hidden}
+ .seg button{padding:4px 12px}
+}
 /* 彩帶 */
 .cf{position:fixed;width:11px;height:7px;border-radius:2px;z-index:300;pointer-events:none}
 .cf.st{width:15px;height:15px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
