@@ -7,16 +7,16 @@
 <meta name="description" content="再發商店的社區回憶互動頁，做成溫暖卡通遊戲介面的樣子。一面木框軟木板可以手寫、拍照或打字貼上便條紙並拖曳到想要的位置；一顆金色玻璃糖果罐依大家選的柑仔店物件（彈珠、算盤、賒帳簿、糖果等）累積，點物件看留言，還能像樂透一樣攪一攪、隨機抽出一個回憶。像雜貨店櫃檯、社區記憶牆、扭蛋抽獎。">
 <script>
   /* ↓↓↓ 把 Google Apps Script 部署後的「網頁應用程式網址」貼在引號裡 ↓↓↓ */
-  window.ZAIFA_API = 'https://script.google.com/macros/s/AKfycbzihb3u6gJCEjrHzFR8igWCeW6w4tIZx1Fe_WEW3xa-dMLaghvDp7vmgaZ43vSGSRAs/exec';
+  window.ZAIFA_API = '';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE  cosy, playful, communal — a village game of small memories
    IDEA   a cartoon shop-sim game: wooden frames, cream panels, chunky buttons, a market stall
    PICTURE the golden candy jar under a striped awning; a wood-framed cork board of notes
    COLOUR peach sky ground, cream panels with orange-brown outlines, wood frames, butter-yellow buttons, tomato accent
-   TYPE   Huninn rounded for everything, Ma Shan Zheng for handwriting on notes
+   TYPE   Huninn rounded for everything, Huninn on notes too, one face throughout
    LAYOUT HUD bar + folder tabs; each view = big picture + inventory-style panel, stacking on phones */
 :root{color-scheme:light;--bg:#f6d9ae;--cream:#fff6e2;--line:#c97a3f;--line-d:#94521f;--brown:#5b3414;--wood:#bf7a3e;--wood-d:#8a4c20;--yel:#ffd04a;--yel-d:#d99413;--red:#ef6b4a;--red-d:#b7452b;--green:#8cc152;--sky:#8fd3f0}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
@@ -112,7 +112,7 @@ button{cursor:pointer}
 .note.drag{cursor:grabbing;transform:rotate(0) scale(1.08);box-shadow:0 22px 30px #0004;transition:none}
 .pin{position:absolute;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb49f,var(--red) 55%,var(--red-d));border:2px solid #7a2a17;box-shadow:0 3px 0 #0003}
 .note img{width:100%;display:block;pointer-events:none}
-.note p{font:21px/1.3 "Ma Shan Zheng",cursive;margin:0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.note p{font:17px/1.45 "Huninn",sans-serif;margin:0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nf{font-size:13px;text-align:right;margin-top:6px;opacity:.7}
 .empty[hidden]{display:none}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#5b3414;font-size:24px;pointer-events:none}
@@ -249,14 +249,14 @@ textarea.in-t{min-height:92px;resize:vertical}
 .seg button[aria-pressed=true]{background:var(--yel);border-color:var(--line-d)}
 .pad{position:relative;aspect-ratio:4/3;width:100%;border-radius:10px;border:3px solid #e2b47e;overflow:hidden}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:#0004;font:22px "Ma Shan Zheng",cursive;pointer-events:none}
+.pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:#0004;font:20px "Huninn",sans-serif;pointer-events:none}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
 .sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--line-d)}
 .row{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
 .big{padding:26px 20px 18px;margin:10px auto 0;max-width:420px;border-radius:6px 6px 16px 6px;border:3px solid #0000001f;box-shadow:0 6px 0 #0002;position:relative}
 .big img{width:100%;display:block}
-.big p{font:28px/1.35 "Ma Shan Zheng",cursive;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.big p{font:23px/1.5 "Huninn",sans-serif;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .meta{font-size:15px;margin-top:10px;opacity:.75}
 .won{display:inline-block;padding:2px 14px;border-radius:99px;background:var(--red);color:#fff;font-size:15px;margin-bottom:10px;box-shadow:0 3px 0 var(--red-d)}
 .itv{display:flex;gap:16px;align-items:center}
