@@ -57,6 +57,19 @@ button{cursor:pointer}
 .tab{min-height:52px;padding:8px 24px 6px;border-radius:18px 18px 0 0;border:4px solid var(--wood-d);border-bottom:0;background:linear-gradient(#c27c40,#9d5a28);color:#ffe9c4;font-size:20px;box-shadow:inset 0 3px 0 #e2a46a}
 .tab[aria-selected=true]{background:var(--cream);color:var(--brown);box-shadow:inset 0 3px 0 #fff;position:relative;top:4px}
 .mode{font-size:14px;margin:12px 0 0;opacity:.8}
+@media(max-width:600px){
+ .band{padding-left:10px;padding-right:10px}
+ .badge{width:58px;height:58px;border-width:4px}.badge svg{width:34px;height:34px}
+ .plate{margin-left:-14px;padding:8px 16px 8px 24px}.plate h1{font-size:30px}.plate p{font-size:12.5px}
+ .stats{gap:8px}.stat{min-height:40px;padding:2px 14px 2px 4px;font-size:14px}.stat svg{width:30px;height:30px}.stat b{font-size:19px}
+ .tabs{margin:16px 0 0;gap:4px;flex-wrap:nowrap}
+ .tab{flex:1 1 0;padding:8px 2px 6px;min-height:46px;font-size:15px;border-width:3px;border-radius:14px 14px 0 0;white-space:nowrap}
+ .tab[aria-selected=true]{top:3px}
+ .sheet{border-radius:0 0 22px 22px;border-width:3px}
+ .bar p{font-size:15px}
+ .board{width:max(100%,720px)}.note{width:128px}
+ .swipe{display:block!important}
+}
 </style>
 <div class="band" style="padding-bottom:0">
   <div class="hud">
@@ -418,6 +431,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#g2').hidden&&!$('#games
       <p>每一張便條都是一段再發商店的回憶。寫好後它會出現在板子上，按住拖曳到你想貼的位置；點任何一張都可以放大看。</p>
       <button class="btn" id="newNote">＋ 寫一張便條</button>
     </div>
+    <p class="swipe" style="display:none;margin:-8px 0 12px;font-size:14px;opacity:.75">← 板子可以左右滑動，看整面回憶牆 →</p>
     <div class="wood"><div class="frame"><div class="board" id="board"><div class="empty" id="wallEmpty" hidden>這面牆還空著<br>貼上第一張回憶吧</div></div></div></div>
     <p class="sample" id="wallSample" hidden>目前板上有「範例」便條，示範貼起來的樣子，可點開後刪除。</p>
   </div>
@@ -445,6 +459,15 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#g2').hidden&&!$('#games
 .it:hover .in,.it:focus .in{filter:brightness(1.2) drop-shadow(0 0 4px #fff)}
 .it:focus{outline:none}
 .dim .it:not(.hl){opacity:.18}
+#items .in{animation:bob var(--du2,2.6s) ease-in-out infinite alternate;animation-delay:var(--bd,0s)}
+@keyframes bob{from{transform:translateY(-2px) rotate(-3deg)}to{transform:translateY(2px) rotate(3deg)}}
+.spk{transform-box:fill-box;transform-origin:center;animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1}}
+.shine{animation:shine 5s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(0)}45%,100%{transform:translateX(400px)}}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-in-out infinite alternate}
+@keyframes halo{from{opacity:.65;scale:.96}to{opacity:1;scale:1.03}}
+.stir .bulb{animation-duration:.25s}.stir .spk{animation-duration:.6s}
 .drop .in{animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
 @keyframes drop{from{transform:translateY(-460px)}}
 .stir .in{animation:stir var(--du,.4s) ease-in-out infinite alternate}
@@ -486,39 +509,40 @@ textarea.in-t{min-height:92px;resize:vertical}
           <div class="jarfig" id="jarfig">
             <svg viewBox="0 0 420 560" id="jar" role="img" aria-label="扭蛋機造型的記憶罐，裡面每一顆扭蛋都是一段回憶">
               <defs>
-                <radialGradient id="glow"><stop offset=".55" stop-color="#ffd04a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd04a" stop-opacity="0"/></radialGradient>
-                <radialGradient id="glass" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".75" stop-color="#e9f6ff" stop-opacity=".18"/><stop offset="1" stop-color="#9fc4dc" stop-opacity=".45"/></radialGradient>
-                <linearGradient id="chrome" x1="0" x2="1"><stop offset="0" stop-color="#8d949b"/><stop offset=".22" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#b7bec5"/><stop offset=".78" stop-color="#eef2f5"/><stop offset="1" stop-color="#7d848b"/></linearGradient>
-                <linearGradient id="redb" x1="0" x2="1"><stop offset="0" stop-color="#b5261c"/><stop offset=".35" stop-color="#ef4a3a"/><stop offset=".7" stop-color="#e0392b"/><stop offset="1" stop-color="#a51f17"/></linearGradient>
+                <radialGradient id="glow"><stop offset=".5" stop-color="#ffd04a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd04a" stop-opacity="0"/></radialGradient>
+                <radialGradient id="glass" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".75" stop-color="#fff3d6" stop-opacity=".25"/><stop offset="1" stop-color="#f0c27a" stop-opacity=".5"/></radialGradient>
+                <radialGradient id="gold" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#ffd04a"/><stop offset="1" stop-color="#d99413"/></radialGradient>
+                <linearGradient id="redb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8b6a"/><stop offset=".5" stop-color="#ef6b4a"/><stop offset="1" stop-color="#d4502f"/></linearGradient>
                 <radialGradient id="ballhi" cx=".3" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></radialGradient>
                 <clipPath id="inside"><circle cx="210" cy="222" r="152"/></clipPath>
+                <clipPath id="gclip"><circle cx="210" cy="222" r="157"/></clipPath>
               </defs>
-              <circle cx="210" cy="250" r="230" fill="url(#glow)"/>
+              <circle class="halo" cx="210" cy="250" r="232" fill="url(#glow)"/>
               <ellipse cx="210" cy="548" rx="150" ry="10" fill="#000" opacity=".3"/>
               <g id="jarAll">
-                <!-- base -->
-                <path d="M128 372h164l10 22H118z" fill="url(#chrome)" stroke="#5d646b" stroke-width="3" stroke-linejoin="round"/>
-                <rect x="122" y="392" width="176" height="122" rx="6" fill="url(#redb)" stroke="#7a1a12" stroke-width="4"/>
-                <path d="M196 376h28M196 382h28M196 388h28" stroke="#6b7279" stroke-width="2"/>
-                <rect x="112" y="512" width="196" height="26" rx="5" fill="url(#chrome)" stroke="#5d646b" stroke-width="3"/>
-                <rect x="160" y="404" width="100" height="78" rx="8" fill="url(#chrome)" stroke="#5d646b" stroke-width="3"/>
-                <circle cx="210" cy="443" r="30" fill="#d9dee3" stroke="#6b7279" stroke-width="3"/>
-                <g id="knob"><rect x="178" y="434" width="64" height="18" rx="6" fill="url(#chrome)" stroke="#5d646b" stroke-width="3"/><path d="M190 443h40" stroke="#8d949b" stroke-width="2"/></g>
-                <g id="chute"><rect x="184" y="486" width="52" height="26" rx="4" fill="#3a3f44" stroke="#5d646b" stroke-width="3"/><path d="M186 488h48v14q-24 8-48 0z" fill="url(#chrome)" stroke="#5d646b" stroke-width="2"/></g>
-                <!-- globe -->
+                <path d="M132 366h156l14 26H118z" fill="url(#gold)" stroke="#8a4c20" stroke-width="5" stroke-linejoin="round"/>
+                <rect x="120" y="388" width="180" height="128" rx="16" fill="url(#redb)" stroke="#8a4c20" stroke-width="5"/>
+                <path d="M132 398h156" stroke="#ffb49f" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                <circle class="bulb" cx="142.0" cy="401" r="6" fill="#ffd04a" stroke="#8a4c20" stroke-width="2"/><circle class="bulb b" cx="164.7" cy="401" r="6" fill="#ffd04a" stroke="#8a4c20" stroke-width="2"/><circle class="bulb" cx="187.4" cy="401" r="6" fill="#ffd04a" stroke="#8a4c20" stroke-width="2"/><circle class="bulb b" cx="210.1" cy="401" r="6" fill="#ffd04a" stroke="#8a4c20" stroke-width="2"/><circle class="bulb" cx="232.8" cy="401" r="6" fill="#ffd04a" stroke="#8a4c20" stroke-width="2"/><circle class="bulb b" cx="255.5" cy="401" r="6" fill="#ffd04a" stroke="#8a4c20" stroke-width="2"/><circle class="bulb" cx="278.2" cy="401" r="6" fill="#ffd04a" stroke="#8a4c20" stroke-width="2"/>
+                <rect x="158" y="414" width="104" height="70" rx="16" fill="#fff6e2" stroke="#8a4c20" stroke-width="4"/>
+                <circle cx="210" cy="449" r="26" fill="url(#gold)" stroke="#8a4c20" stroke-width="4"/>
+                <g id="knob"><rect x="180" y="440" width="60" height="18" rx="9" fill="#fff6e2" stroke="#8a4c20" stroke-width="4"/><circle cx="188" cy="449" r="3" fill="#8a4c20"/><circle cx="232" cy="449" r="3" fill="#8a4c20"/></g>
+                <g id="chute"><rect x="182" y="488" width="56" height="24" rx="8" fill="#5b3414" stroke="#8a4c20" stroke-width="3"/><path d="M186 490h48v10q-24 9-48 0z" fill="url(#gold)" stroke="#8a4c20" stroke-width="2.5"/></g>
+                <rect x="108" y="510" width="204" height="30" rx="12" fill="url(#gold)" stroke="#8a4c20" stroke-width="5"/>
+                <text x="210" y="531" text-anchor="middle" font-size="16" fill="#8a4c20" font-family="Huninn,sans-serif" letter-spacing="4">再發扭蛋</text>
                 <circle cx="210" cy="222" r="160" fill="url(#glass)"/>
                 <g clip-path="url(#inside)" id="items"></g>
-                <circle cx="210" cy="222" r="160" fill="none" stroke="#7d9db2" stroke-width="4" opacity=".9"/>
-                <path d="M96 160a128 128 0 0 1 62-72" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none" opacity=".65"/>
-                <path d="M86 216a120 120 0 0 1 3-28" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55"/>
-                <path d="M330 290a128 128 0 0 1-40 50" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".35"/>
-                <!-- lid -->
-                <ellipse cx="210" cy="70" rx="74" ry="14" fill="url(#chrome)" stroke="#5d646b" stroke-width="3"/>
-                <path d="M136 70v-14a74 14 0 0 1 148 0v14" fill="url(#chrome)" stroke="#5d646b" stroke-width="3"/>
-                <ellipse cx="210" cy="56" rx="74" ry="14" fill="#e9eef2" stroke="#5d646b" stroke-width="3"/>
-                <circle cx="210" cy="56" r="7" fill="url(#chrome)" stroke="#5d646b" stroke-width="2"/>
-                <path d="M172 382h76" stroke="#fff" stroke-width="2" opacity=".6"/>
+                <g clip-path="url(#gclip)"><g transform="rotate(22 210 222)"><rect class="shine" x="-40" y="0" width="34" height="460" fill="#fff" opacity=".4"/><rect class="shine" x="2" y="0" width="12" height="460" fill="#fff" opacity=".35"/></g></g>
+                <circle cx="210" cy="222" r="160" fill="none" stroke="#8a4c20" stroke-width="6"/>
+                <circle cx="210" cy="222" r="153" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+                <path d="M96 160a128 128 0 0 1 62-72" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none" opacity=".7"/>
+                <path d="M86 216a120 120 0 0 1 3-28" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".6"/>
+                <path d="M138 74q72-46 144 0v10H138z" fill="url(#gold)" stroke="#8a4c20" stroke-width="5" stroke-linejoin="round"/>
+                <rect x="128" y="76" width="164" height="22" rx="11" fill="url(#gold)" stroke="#8a4c20" stroke-width="5"/>
+                <path d="M150 58q30-14 60-14" stroke="#fff8d8" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <circle cx="210" cy="40" r="13" fill="#ef6b4a" stroke="#8a4c20" stroke-width="4"/><circle cx="206" cy="36" r="4" fill="#fff" opacity=".8"/>
               </g>
+              <g id="sparks"><path class="spk" style="animation-delay:0.00s" transform="translate(46,118) scale(1)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-0.37s" transform="translate(374,104) scale(0.8)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-0.74s" transform="translate(30,300) scale(0.7)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-1.11s" transform="translate(392,262) scale(1.1)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-1.48s" transform="translate(318,30) scale(0.6)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-1.85s" transform="translate(98,36) scale(0.9)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-2.22s" transform="translate(372,392) scale(0.8)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-2.59s" transform="translate(50,430) scale(0.7)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/><path class="spk" style="animation-delay:-2.96s" transform="translate(210,12) scale(0.7)" d="M0-12L3-3L12 0L3 3L0 12L-3 3L-12 0L-3-3Z" fill="#fff8c4"/></g>
             </svg>
           </div>
           <div class="counter"></div>
@@ -745,7 +769,7 @@ function renderJar(){if(stirring){pend=true;return}
  $('#items').innerHTML=its.map((it,i)=>{const p=sl[i];if(!p)return'';const k=KN[it.kind]?it.kind:'other';const rot=hash(it.id)%50-25;
   const isNew=!first&&!prev.has(it.id);
   const h=p.s/2-1,col=KC[k];
-  return `<g class="it${isNew?' drop':''}${filter===k?' hl':''}" data-id="${it.id}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(it.kind==='other'&&it.label?it.label:KN[k])}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><g class="in"><g transform="rotate(${rot})"><circle r="${h}" fill="${col}" stroke="#0003" stroke-width="1.5"/><path d="M${-h} 0A${h} ${h} 0 0 1 ${h} 0Z" fill="#fff" fill-opacity=".8"/><use href="#k-${k}" x="${-h*.46}" y="${-h*.9}" width="${h*.92}" height="${h*.92}"/><path d="M${-h} 0H${h}" stroke="#0002" stroke-width="2"/><circle r="${h}" fill="url(#ballhi)"/></g></g></g>`}).join('');
+  return `<g class="it${isNew?' drop':''}${filter===k?' hl':''}" data-id="${it.id}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(it.kind==='other'&&it.label?it.label:KN[k])}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><g class="in" style="--bd:${-(hash(it.id)%2600)/1000}s;--du2:${2.2+(hash(it.id)%9)/10}s"><g transform="rotate(${rot})"><circle r="${h}" fill="${col}" stroke="#0003" stroke-width="1.5"/><path d="M${-h} 0A${h} ${h} 0 0 1 ${h} 0Z" fill="#fff" fill-opacity=".8"/><use href="#k-${k}" x="${-h*.46}" y="${-h*.9}" width="${h*.92}" height="${h*.92}"/><path d="M${-h} 0H${h}" stroke="#0002" stroke-width="2"/><circle r="${h}" fill="url(#ballhi)"/></g></g></g>`}).join('');
  $('#jar').classList.toggle('dim',!!filter);
  $('#cnt').textContent=its.length;$('#hudJar').textContent=its.length;
  const counts={};for(const it of its){const k=KN[it.kind]?it.kind:'other';counts[k]=(counts[k]||0)+1}
