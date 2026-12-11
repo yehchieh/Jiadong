@@ -40,6 +40,50 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true"><svg id="sceneSvg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"></svg></div>
+<script>
+/* ---------- 共用特效：彩帶星星爆發 ---------- */
+window.zaifaBurst=function(x,y,n){n=n||28;const cols=['#ef6b4a','#ffd04a','#6cc3e8','#8cc152','#ab47bc','#fff3c4'];
+ for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf'+(i%3===0?' st':'');e.style.left=x+'px';e.style.top=y+'px';e.style.background=cols[i%cols.length];document.body.appendChild(e);
+  const a=Math.random()*Math.PI*2,d=70+Math.random()*150;if(!e.animate){e.remove();continue}
+  const an=e.animate([{transform:'translate(-50%,-50%) scale(1.2) rotate(0deg)',opacity:1},{transform:'translate(calc(-50% + '+(Math.cos(a)*d).toFixed(0)+'px),calc(-50% + '+(Math.sin(a)*d+70).toFixed(0)+'px)) scale(.5) rotate('+(Math.random()*720).toFixed(0)+'deg)',opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.8,.4,1)'});an.onfinish=()=>e.remove()}};
+window.zaifaBurstEl=function(el,n){if(!el)return;const r=el.getBoundingClientRect();window.zaifaBurst(r.left+r.width/2,r.top+r.height/2,n)};
+/* ---------- 背景街景：再發商店門口 ---------- */
+(function(){const sc=document.getElementById('sceneSvg');let h='';
+ h+='<defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6cc6ee"/><stop offset=".55" stop-color="#c4e9f6"/><stop offset="1" stop-color="#ffe0ad"/></linearGradient>'
+  +'<pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#b9573c"/><path d="M0 1H40M0 11H40M20 1V11M2 11V20M38 11V20" stroke="#ecc9a4" stroke-width="2.4"/></pattern>'
+  +'<pattern id="grille" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#9fd3e6"/><circle cx="15" cy="15" r="8" fill="none" stroke="#2f6b5a" stroke-width="2.6"/><path d="M15 0V7M15 23V30M0 15H7M23 15H30" stroke="#2f6b5a" stroke-width="2.4"/><rect x="0" y="0" width="30" height="30" fill="none" stroke="#2f6b5a" stroke-width="2.6"/></pattern></defs>';
+ h+='<rect width="1440" height="900" fill="url(#sky)"/>';
+ let rays='';for(let i=0;i<12;i++)rays+='<path d="M0 0L-30 -300L30 -300Z" fill="#fff6c8" opacity=".4" transform="rotate('+i*30+')"/>';
+ h+='<g transform="translate(1230 140)"><g class="rays">'+rays+'</g><circle r="72" fill="#ffd04a" stroke="#f09a20" stroke-width="7"/><circle r="54" fill="#ffe680"/></g>';
+ const cloud=(x,y,k,d,dl)=>'<g class="cloud" style="animation-duration:'+d+'s;animation-delay:'+dl+'s"><g transform="translate('+x+' '+y+') scale('+k+')"><path d="M0 44a30 30 0 0 1 40-40a42 42 0 0 1 78 4a30 30 0 0 1 38 36z" fill="#fff" stroke="#e8c49a" stroke-width="5" stroke-linejoin="round"/></g></g>';
+ h+=cloud(60,80,1.3,80,-10)+cloud(520,170,.9,110,-60)+cloud(880,60,1.1,95,-35)+cloud(260,290,.75,130,-90)+cloud(1100,300,.8,120,-20);
+ const pal=['#ecc89c','url(#brick)','#dcae7e','SHOP','#e8c093','url(#brick)','#d9a777'];
+ for(let i=0;i<7;i++){const x=-120+i*240,top=i===3?520:(i%2?560:540);const c=pal[i];
+  if(c==='SHOP'){
+   h+='<rect x="'+x+'" y="'+top+'" width="240" height="'+(900-top)+'" fill="#f3d6aa" stroke="#8a4c20" stroke-width="5"/>';
+   h+='<path d="M'+(x-6)+' '+top+'h252l-14 -26h-224z" fill="#ef6b4a" stroke="#8a4c20" stroke-width="5" stroke-linejoin="round"/>';
+   h+='<rect x="'+(x+20)+'" y="'+(top+24)+'" width="200" height="66" rx="8" fill="#d23a2b" stroke="#ffd04a" stroke-width="6"/>';
+   let bl='';for(let j=0;j<10;j++)bl+='<circle class="sbulb'+(j%2?' b':'')+'" cx="'+(x+30+j*20)+'" cy="'+(top+24)+'" r="5" fill="#ffe27c" stroke="#8a4c20" stroke-width="1.5"/>';
+   h+=bl+'<text x="'+(x+120)+'" y="'+(top+70)+'" text-anchor="middle" font-size="36" fill="#ffe27c" stroke="#7a1a12" stroke-width="1.5" font-family="Huninn,sans-serif" letter-spacing="6">再發商店</text>';
+   h+='<rect x="'+(x+30)+'" y="'+(top+110)+'" width="80" height="90" fill="url(#grille)" stroke="#2f6b5a" stroke-width="5"/><rect x="'+(x+130)+'" y="'+(top+110)+'" width="80" height="90" fill="url(#grille)" stroke="#2f6b5a" stroke-width="5"/>';
+   let aw='';for(let j=0;j<8;j++)aw+='<path d="M'+(x+j*30)+' '+(top+222)+'h30v22a15 15 0 0 1-30 0z" fill="'+(j%2?'#fff6e2':'#ef6b4a')+'" stroke="#8a4c20" stroke-width="3"/>';
+   h+='<rect x="'+x+'" y="'+(top+214)+'" width="240" height="10" fill="#8a4c20"/>'+aw;
+   h+='<rect x="'+(x+24)+'" y="'+(top+262)+'" width="192" height="'+(900-top-262)+'" fill="#6b3a1a" stroke="#8a4c20" stroke-width="4"/>';
+   for(let r=0;r<2;r++){h+='<rect x="'+(x+32)+'" y="'+(top+300+r*48)+'" width="176" height="6" fill="#b9733a"/>';for(let j=0;j<6;j++){const cx=x+48+j*29,cy=top+284+r*48;h+='<rect x="'+(cx-10)+'" y="'+(cy-4)+'" width="20" height="20" rx="5" fill="#e9f6ff" opacity=".85" stroke="#8a4c20" stroke-width="2"/><circle cx="'+cx+'" cy="'+(cy+8)+'" r="5" fill="'+['#ef6b4a','#ffd04a','#4a9fe0','#8cc152','#ab47bc','#ff7043'][(j+r)%6]+'"/>'}}
+   continue}
+  h+='<rect x="'+x+'" y="'+top+'" width="240" height="'+(900-top)+'" fill="'+c+'" stroke="#8a4c20" stroke-width="5"/>';
+  if(i%2===0)h+='<path d="M'+(x+60)+' '+top+'q60-46 120 0z" fill="'+(c.startsWith('url')?'#d9a777':c)+'" stroke="#8a4c20" stroke-width="5"/><circle cx="'+(x+120)+'" cy="'+(top-14)+'" r="9" fill="#ef6b4a" stroke="#8a4c20" stroke-width="3"/>';
+  h+='<rect x="'+x+'" y="'+(top+18)+'" width="240" height="12" fill="#fff3dc" opacity=".7"/>';
+  h+='<rect x="'+(x+36)+'" y="'+(top+56)+'" width="70" height="86" fill="url(#grille)" stroke="#2f6b5a" stroke-width="5"/><rect x="'+(x+134)+'" y="'+(top+56)+'" width="70" height="86" fill="url(#grille)" stroke="#2f6b5a" stroke-width="5"/>';
+  h+='<rect x="'+x+'" y="'+(top+168)+'" width="240" height="14" fill="#8a4c20"/>';
+  h+='<path d="M'+(x+22)+' 900V'+(top+240)+'a48 48 0 0 1 96 0V900zM'+(x+122)+' 900V'+(top+240)+'a48 48 0 0 1 96 0V900z" fill="#5b3414" opacity=".85"/>';
+  h+='<rect x="'+(x+12)+'" y="'+(top+262)+'" width="12" height="'+(900-top-262)+'" fill="#f3e0c2" opacity=".6"/>'}
+ h+='<rect y="864" width="1440" height="36" fill="#caa071" stroke="#8a4c20" stroke-width="4"/><path d="M0 882H1440" stroke="#fff3dc" stroke-width="3" stroke-dasharray="40 30" opacity=".7"/>';
+ for(let i=0;i<14;i++)h+='<circle class="mote" style="animation-delay:'+(-i*1.3).toFixed(1)+'s;animation-duration:'+(9+i%5*2)+'s" cx="'+(60+i*100)+'" cy="860" r="'+(3+i%3*2)+'" fill="#fff8d0"/>';
+ sc.innerHTML=h})();
+</script>
+
 
 <style>
 .hud{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
@@ -207,7 +251,7 @@ button{cursor:pointer}
 .stampcard{text-align:center}.stampcard h2{margin-bottom:4px}.stampcard p{margin:6px 0}
 </style>
 <section class="band view on" id="v-spin" style="padding-top:0">
-  <div class="pnl sheet">
+  <div class="pnl sheet" data-tag="古早味 尪仔標">
     <div class="sgrid">
       <div class="wheelbox">
         <svg class="pointer" viewBox="0 0 44 56" aria-hidden="true"><path d="M4 6h36L22 52z" fill="#ef6b4a" stroke="#7a2a17" stroke-width="4" stroke-linejoin="round"/><circle cx="22" cy="16" r="5" fill="#fff"/></svg>
@@ -301,7 +345,7 @@ function spin(){if(spinning)return;spinning=true;picked=null;$('#modeBox').hidde
  const k=Math.floor(Math.random()*6),center=-90+60*k+30,want=-90-center+(Math.random()*36-18);
  rot+=360*5+(((want-rot)%360)+360)%360;W.style.transform=`rotate(${rot}deg)`;
  $('#spinTitle').textContent='轉呀轉……';$('#spinDesc').textContent='會轉到哪一種呢？';
- setTimeout(()=>{spinning=false;choose(k%3)},reduce?150:4300)}
+ setTimeout(()=>{spinning=false;choose(k%3);window.zaifaBurstEl&&zaifaBurstEl(W,46)},reduce?150:4300)}
 $('#hub').addEventListener('click',spin);$('#spinBtn').addEventListener('click',spin);
 $('#goOnline').addEventListener('click',()=>{if(picked!==null)openGame(picked)});
 $('#goLive').addEventListener('click',()=>{if(picked!==null)openLive(picked)});
@@ -324,7 +368,7 @@ $('#mBoard').addEventListener('click',e=>{const c=e.target.closest('.wcard');if(
  c.classList.add('up');mFlips++;$('#mFlips').textContent=mFlips;
  if(!mFirst){mFirst=c;return}
  const a=mFirst;mFirst=null;
- if(a.dataset.k===c.dataset.k){a.classList.add('done');c.classList.add('done');mPairs++;$('#mPairs').textContent=mPairs+'/6';$('#mMsg').textContent=memLine(c.dataset.k);
+ if(a.dataset.k===c.dataset.k){a.classList.add('done');c.classList.add('done');mPairs++;$('#mPairs').textContent=mPairs+'/6';window.zaifaBurstEl&&zaifaBurstEl(c,22);$('#mMsg').textContent=memLine(c.dataset.k);
   if(mPairs===6)setTimeout(()=>{$('#mMsg').textContent='全部配對完成！你一共翻了 '+mFlips+' 次。按「重新洗牌」再挑戰一次。'},1400)}
  else{mLock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');mLock=false},850)}});
 $('#mAgain').addEventListener('click',startMemory);
@@ -344,7 +388,7 @@ $('#hands').addEventListener('click',e=>{const b=e.target.closest('.hand');if(!b
  setCard($('#rMine'),face(me.ic,me.c),true);setCard($('#rHis'),face(him.ic,him.c),false);
  $('#rHis').classList.add('shake');$('#rRes').textContent='剪刀、石頭……';
  setTimeout(()=>{$('#rHis').classList.remove('shake');$('#rHis').classList.add('up');let t;
-  if(me.k===him.k)t='平手！再來一次';else if(BEATS[me.k]===him.k){rMe++;t='你贏了這一回！'}else{rHim++;t='頭家贏了這一回！'}
+  if(me.k===him.k)t='平手！再來一次';else if(BEATS[me.k]===him.k){rMe++;t='你贏了這一回！';window.zaifaBurstEl&&zaifaBurstEl($('#rMine'),30)}else{rHim++;t='頭家贏了這一回！'}
   $('#rMe').textContent=rMe;$('#rHim').textContent=rHim;
   if(rMe>=3)t='你先贏三次！再發頭家的尪仔標歸你了！';if(rHim>=3)t='頭家先贏三次，下次再來挑戰！';
   $('#rRes').textContent=t+((rMe>=3||rHim>=3)?'（再選一張開始新的一局）':'');rBusy=false;for(const x of document.querySelectorAll('.hand'))x.disabled=false},reduce?200:900)});
@@ -366,7 +410,7 @@ function doSlam(hit,after){slam.className='slam';void slam.offsetWidth;slam.clas
 function finish(t){$('#bRes').textContent=t;$('#bSlap').textContent='再玩一局';$('#bSlap').disabled=false;bBusy=false;bTurn='end'}
 $('#bSlap').addEventListener('click',()=>{if(bTurn==='end'){startBattle();return}if(bTurn!=='me'||bBusy)return;
  bBusy=true;stopMeter();const hit=pos>=zone.l&&pos<=zone.l+zone.w;$('#bSlap').disabled=true;
- doSlam(hit,()=>{if(hit){bMe++;$('#bMe').textContent=bMe;$('#bRes').textContent='啪！翻過來了，這張歸你！'}else $('#bRes').textContent='風不夠大，沒有翻過來……';
+ doSlam(hit,()=>{if(hit){bMe++;$('#bMe').textContent=bMe;window.zaifaBurstEl&&zaifaBurstEl(tgt,34);$('#bRes').textContent='啪！翻過來了，這張歸你！'}else $('#bRes').textContent='風不夠大，沒有翻過來……';
   if(bMe>=3){finish('你先翻到三張，你是茄苳尪仔標王！');return}
   setTimeout(()=>{bTurn='him';setTarget();$('#bRes').textContent='換再發頭家拍你的尪仔標……';
    setTimeout(()=>{const h=Math.random()<.42;doSlam(h,()=>{if(h){bHim++;$('#bHim').textContent=bHim;$('#bRes').textContent='哎呀！你的尪仔標被翻走了。'}else $('#bRes').textContent='呼～頭家沒翻過來！';
@@ -399,7 +443,7 @@ function showStamp(){lDone=true;stopTimer();const nm=$('#lName').value.trim()||'
  const d=new Date(),ts=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  $('#stH').textContent=h;$('#stSub').textContent=sub;
  $('#stImg').innerHTML=`<svg class="stamp" viewBox="-110 -110 220 220" aria-hidden="true"><defs><path id="stArc" d="M-74 0A74 74 0 0 1 74 0"/><path id="stArc2" d="M-80 0A80 80 0 0 0 80 0"/></defs><circle r="100" fill="#fff" fill-opacity=".6" stroke="${col}" stroke-width="7"/><circle r="88" fill="none" stroke="${col}" stroke-width="2.5"/><circle r="52" fill="none" stroke="${col}" stroke-width="2.5"/><text font-size="17" fill="${col}" font-family="Huninn,sans-serif" letter-spacing="3"><textPath href="#stArc" startOffset="50%" text-anchor="middle">茄苳・再發商店</textPath></text><text font-size="15" fill="${col}" font-family="Huninn,sans-serif" letter-spacing="2"><textPath href="#stArc2" startOffset="50%" text-anchor="middle">${esc(g.s)}・${lP} 比 ${lH}</textPath></text><text y="-4" text-anchor="middle" font-size="25" fill="${col}" font-family="Huninn,sans-serif">${word.slice(0,2)}</text><text y="26" text-anchor="middle" font-size="25" fill="${col}" font-family="Huninn,sans-serif">${word.slice(2)}</text></svg>`;
- $('#stMeta').textContent=g.n+'　'+ts+'　（請把這個畫面給關主看）';$('#ovStamp').classList.add('on')}
+ $('#stMeta').textContent=g.n+'　'+ts+'　（請把這個畫面給關主看）';$('#ovStamp').classList.add('on');if(lP>lH)setTimeout(()=>window.zaifaBurstEl&&zaifaBurstEl($('#stImg'),70),200)}
 $('#stAgain').addEventListener('click',()=>{$('#ovStamp').classList.remove('on');openLive(lg)});
 $('#stBack').addEventListener('click',()=>{$('#ovStamp').classList.remove('on');stopTimer();$('#games').hidden=true;document.querySelector('.wheelbox').scrollIntoView({behavior:'smooth',block:'center'})});
 addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#g2').hidden&&!$('#games').hidden&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();$('#bSlap').click()}});
@@ -426,7 +470,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#g2').hidden&&!$('#games
 .sample{font-size:14px;margin:14px 0 0;opacity:.8}
 </style>
 <section class="band view" id="v-wall" style="padding-top:0">
-  <div class="pnl sheet">
+  <div class="pnl sheet" data-tag="茄苳 回憶牆">
     <div class="bar">
       <p>每一張便條都是一段再發商店的回憶。寫好後它會出現在板子上，按住拖曳到你想貼的位置；點任何一張都可以放大看。</p>
       <button class="btn" id="newNote">＋ 寫一張便條</button>
@@ -499,7 +543,7 @@ textarea.in-t{min-height:92px;resize:vertical}
 .chip[aria-pressed=true]{background:var(--yel)}
 </style>
 <section class="band view" id="v-jar" style="padding-top:0">
-  <div class="pnl sheet">
+  <div class="pnl sheet" data-tag="一顆 一回憶">
   <div class="jgrid">
     <div>
       <div class="stall">
@@ -750,7 +794,7 @@ $('#postNote').addEventListener('click',async()=>{
  if(nMode==='draw'){if(!inked){toast('先在便條上寫點什麼吧');return}const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const g=c2.getContext('2d');g.fillStyle=PAPER[nPaper];g.fillRect(0,0,c2.width,c2.height);g.drawImage(cv,0,0);n.img=c2.toDataURL('image/jpeg',.85)}
  else if(nMode==='photo'){if(!photo){toast('請先選一張便條照片');return}n.img=photo}
  else{const t=$('#nText').value.trim();if(!t){toast('先寫下你的回憶吧');return}n.text=t.slice(0,120)}
- const bt=$('#postNote');bt.disabled=true;bt.textContent='上傳中…';try{await put('notes',n);close();toast('貼好了！按住它就能拖到你想要的位置')}catch(e){}finally{bt.disabled=false;bt.textContent='貼上去'}});
+ const bt=$('#postNote');bt.disabled=true;bt.textContent='上傳中…';try{await put('notes',n);close();window.zaifaBurstEl&&zaifaBurstEl($('#board'),40);toast('貼好了！按住它就能拖到你想要的位置')}catch(e){}finally{bt.disabled=false;bt.textContent='貼上去'}});
 
 /* ---------- jar ---------- */
 let kind='marble',filter=null,known=null;
@@ -784,7 +828,7 @@ $('#items').addEventListener('keydown',e=>{const g=e.target.closest('.it');if(g&
 $('#addItem').addEventListener('click',async()=>{const msg=$('#iMsg').value.trim();if(!msg){toast('寫一句話給這個物件吧');return}
  const it={id:newId(),kind,name:$('#iName').value.trim().slice(0,20),msg:msg.slice(0,140),t:Date.now()};
  if(kind==='other'){const l=$('#otherName').value.trim();if(!l){toast('寫下這是什麼東西');return}it.label=l.slice(0,12)}
- const bt=$('#addItem');bt.disabled=true;bt.textContent='放進去中…';try{await put('items',it);$('#iMsg').value='';$('#otherName').value='';toast('放進記憶罐了！')}catch(e){}finally{bt.disabled=false;bt.textContent='放進記憶罐'}});
+ const bt=$('#addItem');bt.disabled=true;bt.textContent='放進去中…';try{await put('items',it);$('#iMsg').value='';$('#otherName').value='';window.zaifaBurstEl&&zaifaBurstEl($('#jarfig'),40);toast('放進記憶罐了！')}catch(e){}finally{bt.disabled=false;bt.textContent='放進記憶罐'}});
 
 $('#lotto').addEventListener('click',()=>{
  if(stirring)return;const its=data.items.filter(o=>okId(o.id));
@@ -803,7 +847,7 @@ $('#lotto').addEventListener('click',()=>{
   if(g)g.style.opacity='0';
   const ch=$('#chute').getBoundingClientRect();
   const sx=gr.left-fr.left+gr.width/2-20,sy=gr.top-fr.top+gr.height/2-20,cxp=ch.left-fr.left+ch.width/2-20,cyp=ch.top-fr.top+ch.height/2-20;
-  const done=()=>{pz.remove();if(g)g.style.opacity='';stirring=false;$('#bubble').textContent='再轉一次看看？';if(pend){pend=false;renderJar()}openItem(pick.id,true)};
+  const done=()=>{pz.remove();if(g)g.style.opacity='';stirring=false;$('#bubble').textContent='再轉一次看看？';if(pend){pend=false;renderJar()}window.zaifaBurstEl&&zaifaBurstEl(fig,50);openItem(pick.id,true)};
   if(reduce||!pz.animate){done();return}
   const a=pz.animate([{transform:`translate(${sx}px,${sy}px) scale(1)`},{transform:`translate(${cxp}px,${cyp-60}px) scale(.8)`,offset:.35},{transform:`translate(${cxp}px,${cyp}px) scale(.8)`,offset:.5},{transform:`translate(${cxp}px,${cyp+40}px) scale(1.6) rotate(120deg)`,offset:.7},{transform:`translate(${cxp}px,${cyp-20}px) scale(2.6) rotate(360deg)`}],{duration:1500,easing:'ease-in-out',fill:'forwards'});
   a.onfinish=()=>setTimeout(done,300);
@@ -815,5 +859,81 @@ else{startLocal();$('#ro').hidden=false}
 }
 
 </script>
+<style>
+/* ===== 強化風格：柑仔店復古 × 手遊 × 背景街景 × 更多動態 ===== */
+body{background:#c4e9f6}
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.scene svg{width:100%;height:100%;display:block}
+.rays{animation:spinr 50s linear infinite;transform-box:view-box;transform-origin:0 0}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.cloud{animation:drift 100s linear infinite}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1500px)}}
+.sbulb{animation:blink .8s steps(1) infinite}.sbulb.b{animation-delay:.4s}
+.mote{animation:mote 10s linear infinite;opacity:0}
+@keyframes mote{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-700px);opacity:0}}
+/* 招牌標題：紅底金字＋跑馬燈 */
+.plate{position:relative;background:linear-gradient(#e5483a,#b92d20);border-color:#7a1a12;box-shadow:inset 0 4px 0 #ff8a78,0 6px 0 #5e140d,0 14px 24px #5e140d44}
+.plate::before{content:"";position:absolute;inset:6px 10px 6px 22px;border:4px dotted #ffe27c;border-radius:0 999px 999px 0;animation:marq .6s steps(1) infinite;pointer-events:none}
+@keyframes marq{50%{border-color:#fff7cf}}
+.plate h1{color:#ffe27c;text-shadow:0 4px 0 #7a1a12,3px 0 0 #7a1a12,-3px 0 0 #7a1a12,0 -3px 0 #7a1a12}
+.plate h1 .ch{display:inline-block;animation:wave 3.2s ease-in-out infinite}
+@keyframes wave{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(-9px) rotate(-4deg)}86%{transform:translateY(0)}}
+.plate p{color:#ffe9d2}
+.badge{animation:wig 3s ease-in-out infinite}
+@keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg) scale(1.06)}92%{transform:rotate(10deg)}}
+.stat{border-width:4px;box-shadow:0 5px 0 var(--line-d),0 10px 16px #8a4c2033}
+.pop{animation:pop2 .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop2{40%{transform:scale(1.6);color:#ef6b4a}}
+/* 分頁：木牌頁籤 */
+.tab{text-shadow:0 2px 0 #6b3815;transition:transform .15s}
+.tab:hover{transform:translateY(-3px)}
+.tab[aria-selected=true]{text-shadow:none;color:#b92d20}
+/* 面板：賒帳簿橫線紙＋手寫標價紙 */
+.pnl{background-color:var(--cream);background-image:repeating-linear-gradient(0deg,transparent 0 31px,#e7b98a33 31px 33px);border-width:5px}
+.sheet{position:relative}
+.sheet[data-tag]::after{content:attr(data-tag);position:absolute;right:22px;top:-20px;padding:4px 14px 4px 22px;background:#fff;border:3px solid #d23a2b;border-radius:6px 16px 16px 6px;color:#d23a2b;font-size:15px;transform:rotate(5deg);box-shadow:0 4px 0 #0002;z-index:3;background-image:radial-gradient(circle at 9px 50%,#d23a2b 3.5px,transparent 4.5px);animation:tag 2.6s ease-in-out infinite alternate}
+@keyframes tag{to{transform:rotate(-3deg) translateY(-2px)}}
+.view.on{animation:viewin .45s cubic-bezier(.3,1.35,.5,1)}
+@keyframes viewin{from{opacity:0;transform:translateY(22px) scale(.97)}}
+/* 手遊按鈕：亮面＋掃光 */
+.btn,.mcard,.chip,.pick,.hand{position:relative}
+.btn{overflow:hidden;border-width:4px}
+.btn::after{content:"";position:absolute;left:12%;right:12%;top:3px;height:38%;border-radius:99px;background:linear-gradient(#fffa,#fff0);pointer-events:none}
+.btn.green::before,.btn#spinBtn::before,.btn#addItem::before,.btn#newNote::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,#fff0,#fffc,#fff0);transform:skewX(-20deg);animation:glint 3s ease-in-out infinite;pointer-events:none}
+@keyframes glint{0%,60%{left:-40%}100%{left:130%}}
+.btn:hover{filter:brightness(1.06)}
+.pick:hover,.chip:hover{transform:translateY(-3px)}
+.lotto{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+/* 轉盤後面的放射光 */
+.wheelbox::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:repeating-conic-gradient(#fff6c855 0 10deg,#fff6c800 10deg 20deg);animation:spinr 24s linear infinite;z-index:-1;-webkit-mask:radial-gradient(circle,#000 45%,transparent 70%);mask:radial-gradient(circle,#000 45%,transparent 70%)}
+.wheelbox{isolation:isolate}
+.hub{animation:hubp 1.4s ease-in-out infinite}
+@keyframes hubp{50%{box-shadow:inset 0 -5px 0 #0002,0 6px 0 #6b3815,0 0 0 10px #ffd04a55}}
+/* 扭蛋攤位：紅磚牆 */
+.booth{background-color:#a9452f;background-image:linear-gradient(#0000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Crect width='60' height='30' fill='%23b4513a'/%3E%3Cpath d='M0 1H60M0 16H60M30 1V16M2 16V30M58 16V30' stroke='%23e9c39c' stroke-width='3'/%3E%3Crect x='4' y='4' width='22' height='9' fill='%23c25e44' opacity='.6'/%3E%3Crect x='34' y='19' width='20' height='9' fill='%23a3412c' opacity='.6'/%3E%3C/svg%3E");box-shadow:inset 0 14px 20px #0005}
+.bubble{animation:bob2 2s ease-in-out infinite alternate}
+@keyframes bob2{to{transform:translateY(-5px)}}
+/* 便條輕輕晃 */
+.note:not(.drag){animation:sway 4s ease-in-out infinite alternate}
+.note:nth-child(3n){animation-duration:5s}.note:nth-child(2n){animation-delay:-2s}
+@keyframes sway{to{transform:rotate(calc(var(--r,0deg) + 1.6deg))}}
+/* 彩帶 */
+.cf{position:fixed;width:11px;height:7px;border-radius:2px;z-index:300;pointer-events:none}
+.cf.st{width:15px;height:15px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+/* 頁尾街景留白 */
+.street{height:min(46vh,380px);display:flex;align-items:flex-start;justify-content:center;padding-top:20px}
+.mode{display:inline-block;padding:4px 14px;border-radius:99px;background:#fff6e2;border:2px solid var(--line);opacity:1!important}
+.street span{padding:6px 18px;border-radius:99px;background:#fff6e2;border:3px solid var(--line-d);box-shadow:0 4px 0 var(--line-d);font-size:15px}
+@media(max-width:600px){.sheet[data-tag]::after{right:10px;top:-16px;font-size:13px}.plate::before{inset:5px 8px 5px 18px;border-width:3px}}
+</style>
+<div class="street" aria-hidden="true"></div>
+<script>
+{
+ const h1=document.querySelector('.plate h1');if(h1){h1.innerHTML=[...h1.textContent].map((c,i)=>'<span class="ch" style="animation-delay:'+(i*.12).toFixed(2)+'s">'+c+'</span>').join('')}
+ for(const el of document.querySelectorAll('.stat b,.sc .num,#cnt')){new MutationObserver(()=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}).observe(el,{childList:true,characterData:true,subtree:true})}
+}
+</script>
+
 </body>
 </html>
