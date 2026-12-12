@@ -1557,6 +1557,37 @@ html body #games .ghead h2.cart::before{position:absolute;right:100%;left:auto;t
 .mode{display:inline-block;padding:4px 14px;border-radius:99px;background:#fff6e2;border:2px solid var(--line);opacity:1!important}
 .street span{padding:6px 18px;border-radius:99px;background:#fff6e2;border:3px solid var(--line-d);box-shadow:0 4px 0 var(--line-d);font-size:15px}
 @media(max-width:600px){.sheet[data-tag]::after{right:10px;top:-16px;font-size:13px}.plate::before{inset:5px 8px 5px 18px;border-width:3px}}
+/* ===== 遊戲感動態 ===== */
+.pnl.sheet,#games .game{isolation:isolate;overflow:hidden}
+.fxburst{position:absolute;left:50%;top:0;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;z-index:-1;pointer-events:none;
+ background:repeating-conic-gradient(#fff3d466 0 6deg,#fff3d400 6deg 12deg);animation:spinr 60s linear infinite;will-change:transform}
+.fxburst.alt{animation-direction:reverse;animation-duration:90s;background:repeating-conic-gradient(#e8bd6a22 0 3deg,#e8bd6a00 3deg 15deg)}
+.fxshine{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.fxshine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:22%;left:-30%;background:linear-gradient(100deg,#fff0,#fff9 45%,#fffde8 50%,#fff9 55%,#fff0);mix-blend-mode:soft-light;transform:skewX(-18deg);animation:fxsweep 5.5s ease-in-out infinite}
+.fxshine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:8%;left:-30%;background:linear-gradient(100deg,#fff0,#ffffffb0,#fff0);mix-blend-mode:overlay;transform:skewX(-18deg);animation:fxsweep 5.5s ease-in-out .12s infinite}
+@keyframes fxsweep{0%,55%{left:-30%}100%{left:120%}}
+.fxbulbs{position:absolute;left:10px;right:10px;height:12px;z-index:4;pointer-events:none}
+.fxbulbs.t{top:5px}.fxbulbs.b{bottom:5px}
+.fxbulbs i{position:absolute;inset:0;background:radial-gradient(circle,#fffbe0 0 2px,#ffd44f 3px,#c98a1a 5px,#0000 6px) 0 50%/24px 12px repeat-x}
+.fxbulbs i+i{background:radial-gradient(circle,#fffbe0 0 2px,#ffd44f 3px,#c98a1a 5px,#0000 6px) 12px 50%/24px 12px repeat-x;animation:fxblink .9s steps(1) infinite}
+.fxbulbs i:first-child{animation:fxblink .9s steps(1) .45s infinite}
+@keyframes fxblink{0%{opacity:1;filter:drop-shadow(0 0 4px #ffd44f)}50%{opacity:.25;filter:none}}
+#fxsky{position:fixed;inset:0;pointer-events:none;z-index:58;overflow:hidden}
+#fxsky b{position:absolute;bottom:-30px;width:var(--s);height:var(--s);opacity:0;animation:fxrise var(--d) linear var(--dl) infinite;
+ background:radial-gradient(circle,#fffbe0 0 18%,#ffd44fcc 35%,#ffd44f00 70%)}
+#fxsky b.st{background:none}
+#fxsky b.st::before{content:"";position:absolute;inset:0;background:#ffe27c;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 3px #fff6)}
+@keyframes fxrise{0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}10%{opacity:.85}50%{transform:translate(var(--x),-55vh) rotate(180deg) scale(1)}90%{opacity:.7}100%{transform:translate(calc(var(--x)*-.4),-110vh) rotate(360deg) scale(.7);opacity:0}}
+.tab[aria-selected=true]{animation:fxtab 2.4s ease-in-out infinite}
+@keyframes fxtab{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 6px #ffd44f)}}
+html body #spinBtn,html body #lotto,html body #pShoot:not(.busy){animation:fxcta 1.8s ease-in-out infinite}
+html body #spinBtn:active,html body #lotto:active,html body #pShoot:active{animation:none}
+@keyframes fxcta{0%,100%{transform:scale(1)}50%{transform:scale(1.035);filter:brightness(1.08)}}
+.v3emb{animation:fxemb 4s ease-in-out infinite}
+@keyframes fxemb{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.06)}}
+.v3stats b,.v3stats strong{display:inline-block}
+.fxbump{animation:fxbump .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes fxbump{0%{transform:scale(1.6);color:#d8452f}100%{transform:scale(1)}}
 </style>
 <div class="street" aria-hidden="true"></div>
 <script>
@@ -1577,5 +1608,22 @@ html body #games .ghead h2.cart::before{position:absolute;right:100%;left:auto;t
 }
 </script>
 
+<script>
+/* ===== 遊戲感動態 ===== */
+(function(){
+ function add(){
+  document.querySelectorAll('.pnl.sheet,#games .game').forEach(p=>{if(p.querySelector(':scope>.fxburst'))return;const a=document.createElement('div');a.className='fxburst';const b=document.createElement('div');b.className='fxburst alt';p.prepend(b);p.prepend(a)});
+  const h=document.querySelector('.v3head');if(h&&!h.querySelector('.fxshine')){const s=document.createElement('div');s.className='fxshine';h.appendChild(s);
+   for(const c of ['t']){const d=document.createElement('div');d.className='fxbulbs '+c;d.innerHTML='<i></i><i></i>';h.appendChild(d)}}
+  if(!document.getElementById('fxsky')){const k=document.createElement('div');k.id='fxsky';let html='';
+   for(let i=0;i<16;i++){const s=6+Math.random()*12,st=Math.random()<.4;html+='<b class="'+(st?'st':'')+'" style="left:'+(Math.random()*100).toFixed(1)+'%;--s:'+(st?s+6:s).toFixed(0)+'px;--d:'+(9+Math.random()*9).toFixed(1)+'s;--dl:-'+(Math.random()*18).toFixed(1)+'s;--x:'+((Math.random()-.5)*80).toFixed(0)+'px"></b>'}
+   k.innerHTML=html;document.body.appendChild(k)}
+  /* 數字變動時彈一下 */
+  document.querySelectorAll('.v3stats b,.v3stats strong,#pScore,#pBalls').forEach(el=>{if(el.__fx)return;el.__fx=1;el.style.display='inline-block';new MutationObserver(()=>{el.classList.remove('fxbump');void el.offsetWidth;el.classList.add('fxbump')}).observe(el,{childList:true,characterData:true,subtree:true})});
+ }
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',add);else add();
+ new MutationObserver(()=>{for(const g of document.querySelectorAll('#games .game'))if(!g.querySelector(':scope>.fxburst')){add();break}}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
