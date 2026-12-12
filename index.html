@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>金色記憶球</title>
-<meta name="description" content="最前面有尪仔標轉盤，可轉到記憶翻翻樂、尪仔標猜拳、尪仔標戰鬥三種小遊戲。再發商店的社區回憶互動頁，做成溫暖卡通遊戲介面的樣子。一面木框軟木板可以手寫、拍照或打字貼上便條紙並拖曳到想要的位置；一台扭蛋機造型的記憶罐依大家選的柑仔店物件（彈珠、算盤、賒帳簿、糖果等）累積，點物件看留言，還能像樂透一樣攪一攪、隨機抽出一個回憶。像雜貨店櫃檯、社區記憶牆、扭蛋抽獎。">
+<meta name="description" content="還有一頁復古柑仔店彈珠台小遊戲。最前面有尪仔標轉盤，可轉到記憶翻翻樂、尪仔標猜拳、尪仔標戰鬥三種小遊戲。再發商店的社區回憶互動頁，做成溫暖卡通遊戲介面的樣子。一面木框軟木板可以手寫、拍照或打字貼上便條紙並拖曳到想要的位置；一台扭蛋機造型的記憶罐依大家選的柑仔店物件（彈珠、算盤、賒帳簿、糖果等）累積，點物件看留言，還能像樂透一樣攪一攪、隨機抽出一個回憶。像雜貨店櫃檯、社區記憶牆、扭蛋抽獎。">
 <script>
   /* ↓↓↓ 把 Google Apps Script 部署後的「網頁應用程式網址」貼在引號裡 ↓↓↓ */
   window.ZAIFA_API = 'https://script.google.com/macros/s/AKfycbzihb3u6gJCEjrHzFR8igWCeW6w4tIZx1Fe_WEW3xa-dMLaghvDp7vmgaZ43vSGSRAs/exec';
@@ -134,6 +134,7 @@ window.zaifaBurstEl=function(el,n){if(!el)return;const r=el.getBoundingClientRec
     <button class="tab" role="tab" id="t-spin" aria-selected="true" data-v="spin">尪仔標轉盤</button>
     <button class="tab" role="tab" id="t-wall" aria-selected="false" data-v="wall">回憶便條牆</button>
     <button class="tab" role="tab" id="t-jar" aria-selected="false" data-v="jar">金色記憶罐</button>
+    <button class="tab" role="tab" id="t-pin" aria-selected="false" data-v="pin">彈珠台</button>
   </nav>
 </div>
 <style>.ro{margin:0 max(4vw,14px) 16px;padding:14px 20px;border-radius:18px;background:#fff;border:3px solid var(--red);box-shadow:0 4px 0 var(--red-d);font-size:16px}.ro b{color:var(--red-d);font-weight:400}.ro[hidden]{display:none}</style>
@@ -647,6 +648,160 @@ textarea.in-t{min-height:92px;resize:vertical}
 </section>
 
 <style>
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(16px,3vw,32px);align-items:start;justify-content:center}
+@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pinwrap{position:relative;width:100%;max-width:430px;margin:0 auto;filter:drop-shadow(0 10px 0 #6b381555)}
+.pinwrap canvas{display:block;width:100%;height:auto;aspect-ratio:360/600;touch-action:none;border-radius:28px}
+.pside{display:flex;flex-direction:column;gap:14px}
+.phud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phud div{text-align:center;padding:8px 4px;border-radius:16px;background:#fff;border:4px solid var(--line);box-shadow:0 4px 0 var(--line-d);font-size:13px;line-height:1.2}
+.phud b{display:block;font-weight:400;font-size:26px;color:var(--brown)}
+.shoot{width:100%;min-height:86px;font-size:24px;line-height:1.2;touch-action:none;-webkit-user-select:none;user-select:none}
+.shoot small{display:block;font-size:13px;opacity:.85}
+.pmeter{height:18px;border-radius:99px;background:#fff;border:3px solid var(--line-d);overflow:hidden}
+.pmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8cc152,#ffd04a,#ef6b4a);border-radius:99px}
+.prule{margin:0;padding:12px 16px;border-radius:16px;background:#fff6e2;border:3px solid var(--line);font-size:14.5px}
+.prule b{font-weight:400;color:var(--red-d)}
+@media(max-width:820px){.pside{order:2}.shoot{min-height:70px}.pinwrap{max-width:min(430px,calc((100svh - 250px) * .6))}.phud b{font-size:22px}.prule{font-size:13.5px}}
+</style>
+<section class="band view" id="v-pin" style="padding-top:0">
+  <div class="pnl sheet" data-tag="古早味 彈珠台">
+    <div class="pgrid">
+      <div class="pinwrap"><canvas id="pinCv" width="360" height="600" aria-label="再發彈珠台：彈珠從右邊軌道射出，沿著釘子落下進洞得分"></canvas></div>
+      <div class="pside">
+        <div class="pname"><label for="pName">玩家名字</label><input class="in-t" id="pName" maxlength="12" placeholder="先輸入名字再開始（可留空）"></div>
+        <div class="phud"><div>剩下彈珠<b id="pBalls">10</b></div><div>分數<b id="pScore">0</b></div><div>最高分<b id="pBest">0</b></div></div>
+        <div class="pmeter" aria-hidden="true"><i id="pPow"></i></div>
+        <button class="btn red shoot" id="pShoot">按住蓄力<small>放開就發射（電腦也可以按住空白鍵）</small></button>
+        <p class="prule">每局 <b>10 顆</b>彈珠。力道太小，彈珠會滾回發射台重來，不扣球。<br>中間的「再發」洞 <b>100 分</b>，兩旁的花洞 <b>50 分</b>，下方的小洞 20、30 分；掉到最底下的格子也有分數。</p>
+        <div class="rank"><h3>排行榜・前十名</h3><ol id="pRank"></ol></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="ov" id="ovPin"><div class="card pnl pickcard" role="dialog" aria-modal="true" aria-labelledby="pnH"><div class="pkwang" id="pnIcon"></div><h2 id="pnH">這一局結束！</h2><p id="pnD"></p><div id="pnForm" class="pnform"><input class="in-t" id="pnName" maxlength="12" placeholder="輸入名字登上排行榜"><button class="btn" id="pnSave">登上排行榜</button></div><p id="pnMsg" class="pnmsg"></p><div class="rank inpop"><ol id="pnRank"></ol></div><div class="row" style="justify-content:center"><button class="btn green" id="pnAgain">再玩一局</button></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#pinCv'),ctx=cv.getContext('2d');
+const W=360,H=600,BR=7,G=0.24,AC={x:180,y:180,r:160},LANE=310,MAXB=10;
+const POCK=[{x:95,y:292,v:50,c:'#ef6b4a',t:'花'},{x:225,y:292,v:50,c:'#ef6b4a',t:'花'},{x:160,y:362,v:100,c:'#d23a2b',t:'再發',big:1},{x:68,y:440,v:20,c:'#4a9fe0',t:'20'},{x:252,y:440,v:20,c:'#4a9fe0',t:'20'},{x:160,y:478,v:30,c:'#7cb342',t:'30'}];
+const SLOT=[{a:20,b:78,v:10},{a:78,b:136,v:5},{a:136,b:194,v:0},{a:194,b:252,v:5},{a:252,b:310,v:10}];
+const pins=[];
+for(let r=0,y=212;y<=528;y+=29,r++)for(let x=38+(r%2?15:0);x<=294;x+=30){if(POCK.some(p=>Math.hypot(p.x-x,p.y-y)<24))continue;if(y<250&&Math.hypot(x-AC.x,y-AC.y)>AC.r-22)continue;pins.push({x,y,r:3.2})}
+for(const p of POCK){pins.push({x:p.x-12,y:p.y-3,r:3.2},{x:p.x+12,y:p.y-3,r:3.2})}
+const segs=[[20,180,20,580],[340,180,340,580],[LANE,246,LANE,580],[20,580,340,580]];
+for(const s of SLOT.slice(1))segs.push([s.a,548,s.a,580]);
+let ball=null,balls=MAXB,score=0,best=0,charging=false,power=0,pops=[],flash=null,raf=0,last=0,still=0,ended=false;
+try{best=+localStorage.getItem('zaifa-pin-best')||0}catch(e){}
+const hud=()=>{$('#pBalls').textContent=balls+(ball?0:0);$('#pScore').textContent=score;$('#pBest').textContent=best};
+/* ---------- static board ---------- */
+let stat=null,scale=1;
+function buildStatic(){const dpr=Math.min(2,window.devicePixelRatio||1),cw=cv.clientWidth||360;scale=cw/W*dpr;cv.width=Math.round(W*scale);cv.height=Math.round(H*scale);
+ stat=document.createElement('canvas');stat.width=cv.width;stat.height=cv.height;const g=stat.getContext('2d');g.scale(scale,scale);
+ // wood cabinet
+ const wd=g.createLinearGradient(0,0,W,0);wd.addColorStop(0,'#8a4c20');wd.addColorStop(.5,'#c27c40');wd.addColorStop(1,'#8a4c20');
+ g.fillStyle=wd;rr(g,0,0,W,H,28);g.fill();
+ g.strokeStyle='#5b3414';g.lineWidth=5;rr(g,2.5,2.5,W-5,H-5,26);g.stroke();
+ for(let i=0;i<14;i++){g.strokeStyle=i%2?'#ffffff12':'#0000001a';g.lineWidth=1.5;g.beginPath();g.moveTo(8+i*25,6);g.lineTo(8+i*25,H-6);g.stroke()}
+ // playfield shape
+ g.save();field(g);const pf=g.createLinearGradient(0,20,0,580);pf.addColorStop(0,'#fff3d0');pf.addColorStop(.5,'#ffe2a8');pf.addColorStop(1,'#f9cf86');g.fillStyle=pf;g.fill();g.clip();
+ // painted sunburst & decorations
+ g.save();g.translate(160,330);for(let i=0;i<24;i++){g.rotate(Math.PI/12);g.fillStyle=i%2?'#ffffff40':'#f5b04a30';g.beginPath();g.moveTo(0,0);g.lineTo(-40,-420);g.lineTo(40,-420);g.closePath();g.fill()}g.restore();
+ g.fillStyle='#ffffff55';for(let i=0;i<40;i++){g.beginPath();g.arc(30+((i*73)%270),40+((i*131)%520),1.6,0,7);g.fill()}
+ // title painted on top
+ g.font='26px Huninn, sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#fff';g.strokeText('再發彈珠台',165,92);g.fillStyle='#d23a2b';g.fillText('再發彈珠台',165,92);
+ g.font='13px Huninn, sans-serif';g.fillStyle='#8a4c20';g.fillText('大村茄苳・柑仔店',165,114);
+ // lane
+ g.fillStyle='#e9c48a';g.fillRect(LANE,240,30,340);
+ // slots
+ SLOT.forEach((s,i)=>{g.fillStyle=i%2?'#ffd04a':'#ef6b4a';g.globalAlpha=.55;g.fillRect(s.a,548,s.b-s.a,32);g.globalAlpha=1;g.fillStyle='#5b3414';g.font='15px Huninn, sans-serif';g.fillText(s.v?s.v+'':'銘謝',(s.a+s.b)/2,570)});
+ g.restore();
+ // field outline + glass rim
+ g.save();field(g);g.strokeStyle='#5b3414';g.lineWidth=5;g.stroke();g.restore();
+ // walls
+ g.strokeStyle='#8a4c20';g.lineWidth=4;g.lineCap='round';for(const s of segs.slice(2)){g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.stroke()}
+ // pockets
+ for(const p of POCK){const rw=p.big?20:15;g.fillStyle=p.c;g.strokeStyle='#5b3414';g.lineWidth=3;g.beginPath();g.moveTo(p.x-rw,p.y-6);g.quadraticCurveTo(p.x-rw,p.y+16,p.x,p.y+18);g.quadraticCurveTo(p.x+rw,p.y+16,p.x+rw,p.y-6);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#3a1f0c';g.beginPath();g.ellipse(p.x,p.y-1,9.5,4.5,0,0,7);g.fill();
+  g.fillStyle='#fff';g.font=(p.big?'13px':'11px')+' Huninn, sans-serif';g.fillText(p.t==='花'?'50':p.t,p.x,p.y+13);
+  if(p.t==='花'){for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;g.fillStyle='#ffd04a';g.beginPath();g.arc(p.x+Math.cos(a)*7,p.y-16+Math.sin(a)*7,4,0,7);g.fill()}g.fillStyle='#ef6b4a';g.beginPath();g.arc(p.x,p.y-16,3.5,0,7);g.fill()}
+  if(p.big){g.fillStyle='#ffd04a';g.strokeStyle='#5b3414';g.lineWidth=2;star(g,p.x,p.y-26,9,4,5);g.fill();g.stroke()}}
+ // pins (brass nails)
+ for(const p of pins){const gr=g.createRadialGradient(p.x-1,p.y-1,.5,p.x,p.y,p.r+1);gr.addColorStop(0,'#fff8d0');gr.addColorStop(.5,'#e0b24a');gr.addColorStop(1,'#8a5a10');g.fillStyle='#0003';g.beginPath();g.arc(p.x+1,p.y+1.5,p.r,0,7);g.fill();g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
+ // bulbs around cabinet
+ for(let i=0;i<9;i++){g.fillStyle='#ffd04a';g.strokeStyle='#5b3414';g.lineWidth=1.5;g.beginPath();g.arc(30+i*37.5,10,4,0,7);g.fill();g.stroke()}
+ // glass glare
+ g.save();field(g);g.clip();g.fillStyle='#ffffff2e';g.beginPath();g.moveTo(40,20);g.lineTo(110,20);g.lineTo(20,200);g.lineTo(20,120);g.closePath();g.fill();g.fillStyle='#ffffff18';g.beginPath();g.moveTo(250,300);g.lineTo(290,300);g.lineTo(170,580);g.lineTo(130,580);g.closePath();g.fill();g.restore()}
+function field(g){g.beginPath();g.moveTo(20,580);g.lineTo(20,AC.y);g.arc(AC.x,AC.y,AC.r,Math.PI,0);g.lineTo(340,580);g.closePath()}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function star(g,x,y,ro,ri,n){g.beginPath();for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=Math.PI*i/n-Math.PI/2;g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}g.closePath()}
+/* ---------- physics ---------- */
+function collidePin(b,p){const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy),m=BR+p.r;if(d<m&&d>0){const nx=dx/d,ny=dy/d;b.x=p.x+nx*m;b.y=p.y+ny*m;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.55*vn*nx;b.vy-=1.55*vn*ny;b.vx+=(Math.random()-.5)*.25}}}
+function collideSeg(b,s){const[x1,y1,x2,y2]=s,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((b.x-x1)*dx+(b.y-y1)*dy)/(dx*dx+dy*dy))),qx=x1+t*dx,qy=y1+t*dy,ex=b.x-qx,ey=b.y-qy,d=Math.hypot(ex,ey);
+ if(d<BR&&d>0){const nx=ex/d,ny=ey/d;b.x=qx+nx*BR;b.y=qy+ny*BR;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.45*vn*nx;b.vy-=1.45*vn*ny}}}
+function step(){const b=ball;if(!b)return;const sub=4;
+ for(let k=0;k<sub;k++){b.vy+=G/sub;b.x+=b.vx/sub;b.y+=b.vy/sub;
+  if(b.y<AC.y){const dx=b.x-AC.x,dy=b.y-AC.y,d=Math.hypot(dx,dy),lim=AC.r-BR;if(d>lim){const nx=dx/d,ny=dy/d;b.x=AC.x+nx*lim;b.y=AC.y+ny*lim;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.15*vn*nx;b.vy-=1.15*vn*ny}}}
+  for(const s of segs)collideSeg(b,s);
+  if(b.x<LANE)for(const p of pins)if(Math.abs(p.y-b.y)<12&&Math.abs(p.x-b.x)<12)collidePin(b,p);
+  for(const p of POCK){if(b.vy>0&&Math.hypot(b.x-p.x,b.y-p.y)<8.5){gain(p.v,p.x,p.y-20,p.big);ball=null;return}}
+  if(b.x>LANE&&b.y>556&&b.vy>0){balls++;ball=null;pops.push({x:325,y:520,t:'再一次',a:60});hud();return}
+  if(b.x<LANE&&b.y>566){const sl=SLOT.find(s=>b.x>=s.a&&b.x<s.b)||SLOT[2];gain(sl.v,(sl.a+sl.b)/2,535,false);ball=null;return}}
+ const sp=Math.hypot(b.vx,b.vy);if(sp>15){b.vx*=15/sp;b.vy*=15/sp}
+ if(sp<.08){still++;if(still>90){b.vy=-2;b.vx=(Math.random()-.5)*3;still=0}}else still=0}
+function gain(v,x,y,big){score+=v;pops.push({x,y,t:v?'+'+v:'銘謝惠顧',a:70,big});if(v>=50)flash={a:30,c:big?'#ffd04a':'#fff6c8'};
+ if(v>=50){const r=cv.getBoundingClientRect();window.zaifaBurst&&zaifaBurst(r.left+x/W*r.width,r.top+y/H*r.height,big?50:24)}hud();
+ if(balls===0)setTimeout(()=>{if(!ball&&balls===0)endGame()},700)}
+function rankHTML(list,hl){if(!list.length)return '<li class="empty">還沒有人上榜，快來當第一名！</li>';
+ return list.map((r,i)=>'<li class="'+(i<3?'m'+(i+1):'')+(String(r.id)===String(hl)?' me':'')+'"><span class="no">'+(i+1)+'</span><span class="nm"></span><b>'+(+r.score||0)+'</b></li>').join('')}
+function fillRank(el,list,hl){el.innerHTML=rankHTML(list,hl);const nms=el.querySelectorAll('.nm');list.forEach((r,i)=>{if(nms[i])nms[i].textContent=String(r.name||'匿名')})}
+function drawRank(hl){const l=window.zaifaScores?zaifaScores.get():[];fillRank($('#pRank'),l,hl);fillRank($('#pnRank'),l,hl)}
+addEventListener('zaifascores',()=>drawRank(lastId));addEventListener('DOMContentLoaded',()=>drawRank());
+let lastId=null,saved=false;
+const nameKey='zaifa-name';try{$('#pName').value=localStorage.getItem(nameKey)||''}catch(e){}
+$('#pName').addEventListener('change',()=>{try{localStorage.setItem(nameKey,$('#pName').value.trim())}catch(e){}});
+$('#pnSave').addEventListener('click',async()=>{if(saved)return;const nm=$('#pnName').value.trim();const bt=$('#pnSave');bt.disabled=true;bt.textContent='登記中…';
+ try{try{localStorage.setItem(nameKey,nm)}catch(e){}$('#pName').value=nm;lastId=await zaifaScores.add(nm,score);saved=true;$('#pnForm').hidden=true;
+  const l=zaifaScores.get(),pos=l.findIndex(r=>String(r.id)===String(lastId));$('#pnMsg').textContent=pos>=0?'你是第 '+(pos+1)+' 名！':'這次沒擠進前十名，再挑戰一次吧！';drawRank(lastId);
+  if(pos>=0&&pos<3)window.zaifaBurstEl&&zaifaBurstEl($('#pnMsg'),50)}
+ catch(e){bt.disabled=false;bt.textContent='登上排行榜';$('#pnMsg').textContent='登記沒有成功，請再試一次。'}});
+function endGame(){if(ended)return;ended=true;saved=false;lastId=null;$('#pnForm').hidden=false;$('#pnSave').disabled=false;$('#pnSave').textContent='登上排行榜';$('#pnMsg').textContent='';$('#pnName').value=$('#pName').value;drawRank();let nb=false;if(score>best){best=score;nb=true;try{localStorage.setItem('zaifa-pin-best',best)}catch(e){}}hud();
+ $('#pnH').textContent=nb?'刷新你的最高分！':'這一局結束！';$('#pnD').textContent='這局拿到 '+score+' 分，你在這台裝置的最高分是 '+best+' 分。';
+ $('#pnIcon').innerHTML='<svg viewBox="0 0 40 40"><use href="#k-marble"/></svg>';$('#ovPin').classList.add('on');if(nb)setTimeout(()=>window.zaifaBurstEl&&zaifaBurstEl($('#pnIcon'),60),250)}
+function reset(){ball=null;balls=MAXB;score=0;pops=[];ended=false;power=0;charging=false;hud();$('#pPow').style.width='0'}
+$('#pnAgain').addEventListener('click',()=>{$('#ovPin').classList.remove('on');reset()});
+/* ---------- controls ---------- */
+function startCharge(e){if(e)e.preventDefault();if(ball||balls<=0||ended)return;charging=true;power=0}
+function fire(){if(!charging)return;charging=false;if(ball||balls<=0)return;balls--;ball={x:325,y:560,vx:0,vy:-(7.5+power*9.5)};still=0;hud();setTimeout(()=>{$('#pPow').style.width='0'},200)}
+const sb=$('#pShoot');sb.addEventListener('pointerdown',e=>{try{sb.setPointerCapture(e.pointerId)}catch(_){}startCharge(e)});sb.addEventListener('pointerup',fire);sb.addEventListener('pointercancel',fire);
+sb.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.code==='Space'&&$('#v-pin').classList.contains('on')&&!document.querySelector('.ov.on')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();if(!charging&&!e.repeat)startCharge()}});
+addEventListener('keyup',e=>{if(e.code==='Space'&&charging)fire()});
+/* ---------- draw loop ---------- */
+function draw(t){const g=ctx;g.setTransform(1,0,0,1,0,0);g.drawImage(stat,0,0);g.setTransform(scale,0,0,scale,0,0);
+ // blinking bulbs
+ for(let i=0;i<9;i++){if(((i+Math.floor(t/350))%2)===0){g.fillStyle='#fff7c2';g.beginPath();g.arc(30+i*37.5,10,4,0,7);g.fill()}}
+ // plunger
+ const py=572+(charging?power*20:0);g.fillStyle='#5b3414';g.fillRect(318,py,14,600-py);g.fillStyle='#ef6b4a';g.strokeStyle='#5b3414';g.lineWidth=2;g.fillRect(314,py-4,22,8);g.strokeRect(314,py-4,22,8);
+ g.strokeStyle='#b7bec5';g.lineWidth=2;g.beginPath();for(let k=0;k<6;k++){g.moveTo(318,py+6+k*3.5);g.lineTo(332,py+8+k*3.5)}g.stroke();
+ // waiting marble on plunger
+ const showB=ball||(!ended&&balls>0)?(ball||{x:325,y:py-BR-4}):null;
+ if(showB){const b=showB;const gr=g.createRadialGradient(b.x-2.5,b.y-2.5,1,b.x,b.y,BR);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,'#bfe6ff');gr.addColorStop(1,'#3d8fd1');g.fillStyle='#0003';g.beginPath();g.arc(b.x+1.5,b.y+2,BR,0,7);g.fill();g.fillStyle=gr;g.beginPath();g.arc(b.x,b.y,BR,0,7);g.fill();g.strokeStyle='#e8463a';g.lineWidth=1.6;g.beginPath();g.arc(b.x,b.y,BR*.55,.4,2.6);g.stroke()}
+ // popups
+ for(const p of pops){g.globalAlpha=Math.min(1,p.a/30);g.font=(p.big?'26px':'18px')+' Huninn, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#fff';g.strokeText(p.t,p.x,p.y);g.fillStyle=p.big?'#d23a2b':'#8a4c20';g.fillText(p.t,p.x,p.y);p.y-=.6;p.a--}
+ pops=pops.filter(p=>p.a>0);g.globalAlpha=1;
+ if(flash){g.globalAlpha=flash.a/60;g.fillStyle=flash.c;g.beginPath();field(g);g.fill();g.globalAlpha=1;if(--flash.a<=0)flash=null}}
+function loop(t){raf=requestAnimationFrame(loop);if(!$('#v-pin').classList.contains('on'))return;if(!stat)buildStatic();
+ const dt=Math.min(50,t-(last||t));last=t;let n=Math.round(dt/16.7)||1;while(n--){step();if(charging){power=Math.min(1,power+.018);$('#pPow').style.width=(power*100)+'%'}}
+ draw(t)}
+if(window.ResizeObserver)new ResizeObserver(()=>{if(cv.clientWidth)buildStatic()}).observe(cv);
+document.fonts&&document.fonts.ready.then(()=>{stat=null});
+hud();raf=requestAnimationFrame(loop);
+}
+</script>
+
+<style>
 .ov{position:fixed;inset:0;background:#5b341499;display:none;place-items:center;z-index:60;padding:14px}
 .ov.on{display:grid}
 .card{width:100%;max-width:560px;max-height:94vh;overflow:auto;padding:clamp(18px,3vw,26px);animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
@@ -720,14 +875,14 @@ let tT;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on')
 
 /* ---------- storage ---------- */
 function loadLocal(){let d=null;try{d=JSON.parse(localStorage.getItem('zaifa-memory')||'null')}catch(e){}
- data=d&&d.notes?d:JSON.parse(JSON.stringify(SAMPLE))}
+ data=d&&d.notes?d:JSON.parse(JSON.stringify(SAMPLE));if(!data.scores)data.scores=[]}
 function saveLocal(){try{localStorage.setItem('zaifa-memory',JSON.stringify(data))}catch(e){toast('這台裝置的儲存空間不足，可能無法保存')}}
 function startLocal(){if(mode!=='wait')return;mode='local';loadLocal();
  $('#mode').textContent='本機模式：內容只存在這台裝置的瀏覽器。';renderAll()}
 async function call(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
 async function load(){
  try{const r=await fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error);
-  data.notes=(j.notes||[]).filter(o=>o&&okId(o.id));data.items=(j.items||[]).filter(o=>o&&okId(o.id));
+  data.notes=(j.notes||[]).filter(o=>o&&okId(o.id));data.items=(j.items||[]).filter(o=>o&&okId(o.id));data.scores=(j.scores||[]).filter(o=>o&&okId(String(o.id)));setTimeout(notifyScores,0);
   $('#mode').textContent='已連接：大家新增的便條與物件都存到 Google 試算表，每 15 秒自動更新。';renderAll()}
  catch(e){$('#mode').textContent='暫時連不上資料，稍後會自動再試。'}}
 async function put(col,obj){
@@ -740,10 +895,18 @@ async function patch(col,id,p){
 async function remove(col,id){
  if(mode==='api')return;data[col]=data[col].filter(x=>x.id!==id);saveLocal();renderAll()}
 
+
+/* ---------- 彈珠台排行榜 ---------- */
+const top10=a=>[...(a||[])].filter(o=>o&&typeof o.score==='number'&&isFinite(o.score)).sort((x,y)=>y.score-x.score||(x.t||0)-(y.t||0)).slice(0,10);
+const notifyScores=()=>window.dispatchEvent(new Event('zaifascores'));
+window.zaifaScores={get:()=>top10(data.scores),
+ add:async(name,score)=>{name=String(name||'').trim().slice(0,12)||'匿名';score=Math.max(0,Math.round(+score||0));
+  if(mode!=='api'){const rec={id:newId(),name,score,t:Date.now()};if(!data.scores)data.scores=[];await put('scores',rec);data.scores=data.scores.filter(o=>o.id!==rec.id).concat([rec]);notifyScores();return rec.id}
+  const j=await call({action:'addScore',name,score});data.scores=(j.scores||[]).filter(o=>o&&okId(String(o.id)));notifyScores();return String(j.id)}};
 /* ---------- tabs ---------- */
-function show(v){if(!['spin','wall','jar'].includes(v))v='spin';
+function show(v){if(!['spin','wall','jar','pin'].includes(v))v='spin';
  for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.v===v);
- for(const n of ['spin','wall','jar'])$('#v-'+n).classList.toggle('on',v===n);
+ for(const n of ['spin','wall','jar','pin'])$('#v-'+n).classList.toggle('on',v===n);
  /* iOS Safari：剛從隱藏變成顯示的 SVG 動畫不會自己啟動，這裡手動重新啟動 */
  const view=$('#v-'+v);requestAnimationFrame(()=>{const els=[...view.querySelectorAll('svg *, .note, .lotto, .bubble, .hub')].filter(el=>{const a=getComputedStyle(el).animationName;return a&&a!=='none'});
   for(const el of els)el.style.animation='none';void view.offsetWidth;for(const el of els)el.style.animation='';
@@ -1077,6 +1240,26 @@ html.gaming,html.gaming body{overflow:hidden}
 #games .game[hidden]{display:none}
 #games .game .stats{margin-top:0}
 @media(max-width:600px){.gbody{padding:12px 10px 0}.gbadge{width:42px;height:42px}.gx{width:44px;height:44px}}
+@media(max-width:600px){.tab{font-size:14px;padding:8px 1px 6px}}
+/* ---- 彈珠台排行榜 ---- */
+.pname label{display:block;font-size:14px;margin:0 0 4px}
+.rank{padding:12px 14px;border-radius:18px;background:#fff;border:4px solid var(--line);box-shadow:0 4px 0 var(--line-d)}
+.rank h3{margin:0 0 8px;font-weight:400;font-size:18px;color:var(--red-d)}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:flex;align-items:center;gap:10px;padding:5px 4px;border-bottom:2px dashed #f0d9b8;font-size:15px}
+.rank li:last-child{border-bottom:0}
+.rank .no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f3e3c6;font-size:14px}
+.rank .m1 .no{background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd04a 60%,#d99413);color:#5b3414}
+.rank .m2 .no{background:radial-gradient(circle at 35% 30%,#fff,#cfd6dc 60%,#8d949b)}
+.rank .m3 .no{background:radial-gradient(circle at 35% 30%,#ffe0c2,#e0995a 60%,#a5602a);color:#fff}
+.rank .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank b{font-weight:400;font-size:18px;color:var(--brown)}
+.rank li.me{background:#fff3c4;border-radius:10px;animation:pop2 .6s}
+.rank li.empty{justify-content:center;opacity:.7;font-size:14px}
+.rank.inpop{margin:10px auto 0;max-width:360px;text-align:left;max-height:40vh;overflow:auto}
+.pnform{display:flex;gap:8px;max-width:380px;margin:12px auto 0}.pnform[hidden]{display:none}
+.pnform .in-t{flex:1}.pnform .btn{white-space:nowrap;padding:8px 16px}
+.pnmsg{min-height:1.4em;margin:8px 0 0!important;font-size:18px;color:var(--red-d)}
 /* 彩帶 */
 .cf{position:fixed;width:11px;height:7px;border-radius:2px;z-index:300;pointer-events:none}
 .cf.st{width:15px;height:15px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
