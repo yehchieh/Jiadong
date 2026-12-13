@@ -964,9 +964,12 @@ $('#ntools').addEventListener('click',async e=>{const b=e.target.closest('[data-
    ns.forEach((n,i)=>{const c=i%cols,r=Math.floor(i/cols);ups.push([n,{x:+Math.min(90,cols>1?c*gx:50-nw/2).toFixed(2),y:+Math.min(82,rows>1?r*gy:4).toFixed(2),r:+(Math.random()*4-2).toFixed(1)}])})}
   else ns.forEach(n=>ups.push([n,{x:+(Math.random()*Math.max(1,100-nw)).toFixed(2),y:+(Math.random()*Math.max(1,100-nh)).toFixed(2),r:+(Math.random()*24-12).toFixed(1)}]))}
  window.zsfx&&zsfx.shuffle();for(const [n,p] of ups)try{Object.assign(n,p)}catch(_){}renderWall();
- const bs=[...document.querySelectorAll('#ntools button')];bs.forEach(x=>x.disabled=true);toast('整理中…');
- for(const [n,p] of ups){try{await patch('notes',n.id,Object.assign({z:n.z||Date.now()},p))}catch(_){}}
- bs.forEach(x=>x.disabled=false);toast('整理好了！');renderWall()});
+ toast('整理好了！');const list=ups.map(([n,p])=>Object.assign({id:n.id,z:n.z||Date.now()},p));
+ /* 背景一次存好，不用等 */
+ const one=async()=>{if(mode==='api'){try{await call({action:'moveNotes',list});return}catch(e){if(!/unknown action/.test(String(e&&e.message)))throw e}}
+  let i=0;const next=async()=>{while(i<list.length){const p=list[i++];try{await patch('notes',p.id,p)}catch(_){}}};await Promise.all([next(),next(),next(),next(),next(),next()])};
+ tidySave=tidySave.then(one).catch(()=>toast('位置沒有全部存到，請再按一次'))});
+let tidySave=Promise.resolve();
 
 /* ---------- modals ---------- */
 const open=id=>{$(id).classList.add('on')},close=()=>{for(const o of document.querySelectorAll('.ov'))o.classList.remove('on')};
