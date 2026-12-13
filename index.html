@@ -1588,6 +1588,67 @@ html body #spinBtn:active,html body #lotto:active,html body #pShoot:active{anima
 .v3stats b,.v3stats strong{display:inline-block}
 .fxbump{animation:fxbump .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes fxbump{0%{transform:scale(1.6);color:#d8452f}100%{transform:scale(1)}}
+/* ===== 遊戲一屏顯示 ===== */
+/* 尪仔標遊戲：不顯示大橫幅，標題列精簡成一行 */
+#games{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+#games[hidden]{display:none}
+html body #games .gmini{display:none}
+html body #games .ghead{flex:none;padding:max(8px,env(safe-area-inset-top)) 10px 0}
+html body #games .grow{flex-direction:row;align-items:center;gap:8px;margin:0 auto;max-width:700px;width:100%}
+html body #games .gx{align-self:center;min-height:38px}
+html body #games .ghead h2{flex:1;min-width:0;margin:0;font-size:clamp(17px,4.6vw,24px);text-align:center}
+.ghelp{flex:none;min-height:38px;padding:2px 12px;border-radius:10px;border:3px solid #5e3a19;background:linear-gradient(#fff8e8,#efd9a8);color:#5e3a19;font:900 15px "Noto Serif TC",serif;box-shadow:inset 0 0 0 2px #e3b448,0 4px 0 #3a1c08}
+.ghelp[aria-expanded=true]{background:linear-gradient(#ffe27c,#e9b949)}
+html body #games .gbody{flex:1;min-height:0;width:100%;max-width:700px;margin:0 auto;padding:8px 10px 8px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+html body #games .gdesc{display:none;position:absolute;left:10px;right:10px;top:6px;z-index:20;margin:0;box-shadow:inset 0 0 0 2px #e3b448,0 10px 24px #0007}
+html body #games .gdesc.open{display:block;animation:pop .25s}
+html body #games .game{flex:none;margin:0;padding:10px;transform-origin:50% 0}
+html body #games .game .stats{margin:0 0 6px;gap:6px}
+html body #games .mmsg{margin-top:8px;padding:6px 10px;font-size:14px}
+html body #games .mboard{padding:8px;gap:6px}
+html body #games .rules{margin:0 0 6px;font-size:14px}
+html body #games .rules li{margin:0 0 2px}
+
+/* 彈珠台：進入就是全螢幕遊戲畫面 */
+body.pinplay{overflow:hidden}
+body.pinplay .v3top{display:none}
+html body.pinplay #v-pin.on{position:fixed;inset:0;z-index:50;max-width:none;margin:0;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;overflow:hidden;
+ background:#6a3614;background-image:repeating-linear-gradient(90deg,#ffffff08 0 2px,#0000 2px 31px,#0000001a 31px 33px,#0000 33px 61px),linear-gradient(#8a4a1f,#6a3614)}
+.pbar{display:none}
+body.pinplay .pbar{flex:none;display:flex;align-items:center;gap:6px;width:100%;max-width:820px;margin:0 auto}
+.pbar .gx{flex:none;min-height:40px;padding:4px 10px;display:inline-flex;align-items:center;gap:4px;font:900 15px "Noto Serif TC",serif;border-radius:10px}
+.pbar .gx svg{width:17px;height:17px}
+.pbar .gx::after{content:none!important}
+body.pinplay .pbar .phud{flex:1;min-width:0;gap:5px}
+body.pinplay .pbar .phud div{min-height:0;padding:3px 2px;font-size:11px;line-height:1.15;border-radius:8px}
+body.pinplay .pbar .phud b{font-size:19px!important;line-height:1.1}
+.prk{flex:none;min-height:40px;padding:2px 10px;border-radius:10px;border:3px solid #102a1c;background:linear-gradient(#3f8a5a,#2f6b45 55%,#1f5236);color:#f7ead0;font:900 15px "Noto Serif TC",serif;box-shadow:inset 0 0 0 2px #e3b44899,0 4px 0 #0c1f14}
+html body.pinplay #v-pin .pnl.sheet{flex:1;min-height:0;width:100%;max-width:820px;margin:0 auto;padding:6px;display:flex}
+html body.pinplay #v-pin .pnl.sheet::after{display:none}
+html body.pinplay #v-pin .pgrid{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;align-items:stretch;justify-content:stretch}
+body.pinplay .pinbox{flex:1;min-height:0;display:grid;place-items:center}
+html body.pinplay #v-pin .pinwrap{max-width:none;margin:0}
+html body.pinplay #v-pin .pside{flex:none;display:block}
+body.pinplay #v-pin .pside>:not(.shoot){display:none}
+html body.pinplay #v-pin .shoot{min-height:56px!important;font-size:clamp(20px,5.6vw,26px)!important;width:100%}
+body.pinplay #v-pin .shoot small{display:none}
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+ html body.pinplay #v-pin .pgrid{flex-direction:row;align-items:stretch}
+ html body.pinplay #v-pin .pside{width:300px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+ body.pinplay #v-pin .pside>.prule{display:block}
+ body.pinplay #v-pin .shoot small{display:block}
+}
+#ovRank .card{max-width:420px}
+#ovRank .rank{margin:0 0 12px}
+#ovRank .pname{margin:0 0 12px;text-align:left}
+#ovRank .prule{margin:0 0 4px;text-align:left}
+html body #games .ghead{padding:max(17px,calc(env(safe-area-inset-top) + 10px)) 17px 0}
+html body #games .gbody{padding:8px 17px 17px}
+html body #games .ghead h2.cart::before,html body #games .ghead h2.cart::after{display:none!important}
+html body #games .ghead h2{padding-left:.5em;padding-right:.5em}
+html body.pinplay #v-pin.on{padding:max(17px,calc(env(safe-area-inset-top) + 10px)) 16px max(17px,calc(env(safe-area-inset-bottom) + 10px))!important}
+body.pinplay .pbar .phud div{display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
+#ovRank .card{max-height:calc(100dvh - 40px)}
 </style>
 <div class="street" aria-hidden="true"></div>
 <script>
@@ -1623,6 +1684,52 @@ html body #spinBtn:active,html body #lotto:active,html body #pShoot:active{anima
  }
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',add);else add();
  new MutationObserver(()=>{for(const g of document.querySelectorAll('#games .game'))if(!g.querySelector(':scope>.fxburst')){add();break}}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+/* ===== 遊戲一屏顯示 ===== */
+(function(){
+ const $=s=>document.querySelector(s);
+ /* ---- 尪仔標遊戲：玩法收進按鈕，遊戲區自動縮放到一個畫面 ---- */
+ const grow=$('#games .grow'),desc=$('#gDesc');
+ if(grow&&desc){const h=document.createElement('button');h.className='ghelp';h.type='button';h.textContent='玩法';h.setAttribute('aria-expanded','false');grow.appendChild(h);
+  h.addEventListener('click',e=>{e.stopPropagation();const o=desc.classList.toggle('open');h.setAttribute('aria-expanded',o)});
+  document.addEventListener('click',e=>{if(desc.classList.contains('open')&&!desc.contains(e.target)){desc.classList.remove('open');h.setAttribute('aria-expanded','false')}});
+  desc.addEventListener('click',()=>{desc.classList.remove('open');h.setAttribute('aria-expanded','false')})}
+ let fitting=false;
+ function fitGame(){const gb=$('#games .gbody'),gm=$('#games');if(!gb||!gm||gm.hidden)return;const g=[...gb.querySelectorAll('.game')].find(x=>!x.hidden);if(!g)return;
+  fitting=true;g.style.zoom='';const avail=gb.clientHeight-16,nat=g.offsetHeight;let z=Math.min(1,avail/nat);z=Math.max(.55,Math.floor(z*100)/100);
+  g.style.zoom=z<1?z:'';gb.style.overflowY=nat*z>avail+2?'auto':'hidden';requestAnimationFrame(()=>{fitting=false})}
+ window.zaifaFitGame=fitGame;
+ addEventListener('resize',()=>{fitGame();fitPin()});
+ const gm=$('#games');if(gm){new MutationObserver(()=>{if(!fitting)setTimeout(fitGame,30)}).observe(gm,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(!fitting)fitGame()}).observe($('#games .gbody'))}
+
+ /* ---- 彈珠台：全螢幕遊戲模式 ---- */
+ const vp=$('#v-pin'),wrap=$('#v-pin .pinwrap');if(!vp||!wrap)return;
+ const box=document.createElement('div');box.className='pinbox';wrap.parentNode.insertBefore(box,wrap);box.appendChild(wrap);
+ const bar=document.createElement('div');bar.className='pbar';
+ bar.innerHTML='<button class="gx" type="button" id="pBack" aria-label="離開彈珠台"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>離開</button><button class="prk" type="button" id="pRankBtn">排行榜</button>';
+ vp.insertBefore(bar,vp.firstChild);const hud=$('#v-pin .phud');
+ /* 排行榜、名字、規則放進彈出視窗 */
+ const ov=document.createElement('div');ov.className='ov';ov.id='ovRank';
+ ov.innerHTML='<div class="card pnl pickcard" role="dialog" aria-modal="true" aria-label="彈珠台排行榜"><div class="rk"></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn green" type="button" id="rkClose">繼續玩</button></div></div>';
+ document.body.appendChild(ov);const rk=ov.querySelector('.rk');
+ const side=$('#v-pin .pside'),rank=side.querySelector('.rank'),nm=side.querySelector('.pname'),rule=side.querySelector('.prule');
+ function toPlay(on){if(on){hud&&bar.insertBefore(hud,$('#pRankBtn'));[rank,nm,rule].forEach(e=>e&&rk.appendChild(e))}
+  else{hud&&side.insertBefore(hud,side.querySelector('.pmeter'));nm&&side.insertBefore(nm,side.firstChild);rule&&side.appendChild(rule);rank&&side.appendChild(rank)}}
+ $('#pRankBtn').addEventListener('click',()=>ov.classList.add('on'));
+ $('#rkClose').addEventListener('click',()=>ov.classList.remove('on'));
+ ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
+ let prev='spin';
+ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.v!=='pin')prev=t.dataset.v}));
+ $('#pBack').addEventListener('click',()=>{const t=$('#t-'+prev)||$('#t-spin');t.click()});
+ function fitPin(){if(!document.body.classList.contains('pinplay'))return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;wrap.style.width=Math.floor(Math.min(w,h*971/1619))+'px'}
+ window.zaifaFitPin=fitPin;
+ if(window.ResizeObserver)new ResizeObserver(fitPin).observe(box);
+ function sync(){const on=vp.classList.contains('on');if(on===document.body.classList.contains('pinplay'))return;
+  document.body.classList.toggle('pinplay',on);toPlay(on);if(on){scrollTo(0,0);requestAnimationFrame(fitPin)}else{wrap.style.width='';ov.classList.remove('on')}}
+ new MutationObserver(sync).observe(vp,{attributes:true,attributeFilter:['class']});sync();
 })();
 </script>
 </body>
