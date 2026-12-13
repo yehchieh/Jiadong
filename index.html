@@ -507,6 +507,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#g2').hidden&&!$('#games
       <p>寫下你的回憶，<br>一起留住大村茄苳的金色時光！<small>按住便條可以拖曳；點一下自己的便條，拖右上角轉方向、右下角調大小；再點一次放大看。</small></p>
       <button class="btn" id="newNote">＋ 寫一張便條</button>
     </div>
+    <div class="ntools" id="ntools"><span>整理全部便條</span><button type="button" data-t="small">全部縮小</button><button type="button" data-t="big">全部放大</button><button type="button" data-t="grid">排整齊</button><button type="button" data-t="mess">隨意散開</button></div>
     <p class="swipe" style="display:none;margin:-8px 0 12px;font-size:14px;opacity:.75">← 板子可以左右滑動，看整面回憶牆 →</p>
     <div class="wood"><div class="frame"><div class="board" id="board"><div class="empty" id="wallEmpty" hidden>這面牆還空著<br>貼上第一張回憶吧</div></div></div></div>
     <p class="sample" id="wallSample" hidden>目前板上有「範例」便條，示範貼起來的樣子，可點開後刪除。</p>
@@ -829,6 +830,7 @@ hud();raf=requestAnimationFrame(loop);
     <div class="v3tools"><div class="tools"><span class="tl">筆色</span><div class="tools pens" id="pens" aria-label="筆的顏色" style="margin:0"></div></div>
     <div class="tools"><span class="tl">筆粗</span><button class="sz" data-w="4" aria-pressed="false" aria-label="細"><i style="width:6px;height:6px"></i></button><button class="sz" data-w="9" aria-pressed="true" aria-label="中"><i style="width:11px;height:11px"></i></button><button class="sz" data-w="18" aria-pressed="false" aria-label="粗"><i style="width:18px;height:18px"></i></button><span style="flex:1"></span><button class="tbtn" id="eraser" aria-pressed="false">橡皮擦</button><button class="tbtn" id="undo">復原</button><button class="tbtn" id="clr">清除</button></div></div></div>
   <div id="capWrap" class="irow"><label class="f" for="nText" id="capLabel">加一句話（可留空）</label><textarea class="in-t" id="nText" maxlength="120" placeholder="寫下你和再發商店的回憶…"></textarea></div>
+  <div class="irow"><label class="f">黏貼方式</label><div class="attSeg" id="attSeg"><button type="button" data-a="tape" aria-pressed="true"><i class="ic tp"></i>膠帶</button><button type="button" data-a="pin" aria-pressed="false"><i class="ic pn"></i>圖釘</button></div></div>
   <div class="irow"><label class="f">紙張顏色</label><div class="tools" id="paperSeg" style="margin:0"></div></div>
   <div class="irow"><label class="f" for="nName">署名（可留空）</label><input class="in-t" id="nName" maxlength="20" placeholder="例如：隔壁的阿明"></div>
   <div class="row"><button class="btn ghost" data-close>取消</button><button class="btn" id="postNote">貼上去</button></div>
@@ -914,42 +916,57 @@ function renderWall(){
  const seen=new Set();
  ns.forEach((n,i)=>{seen.add(n.id);let el=els.get(n.id);
   const src=imgSrc(n),sig=[n.text,n.name,n.c,src.length,src.slice(-24)].join('|');
-  if(!el){el=document.createElement('div');el.className='note'+(hash(n.id)%3===0?' tape':'')+(mode!=='api'||mine.has(n.id)?' mine':'');el.dataset.id=n.id;board.append(el);els.set(n.id,el);bindDrag(el)}
+  if(!el){el=document.createElement('div');el.className='note mine';el.dataset.id=n.id;board.append(el);els.set(n.id,el);bindDrag(el)}
   if(el._sig!==sig){el._sig=sig;el.textContent='';
    const pin=document.createElement('i');pin.className='pin';el.append(pin);
    if(src){const im=new Image();im.src=src;im.alt='手寫便條';im.draggable=false;el.append(im)}
    if(n.text){const p=document.createElement('p');p.textContent=n.text;el.append(p)}
-   const f=document.createElement('div');f.className='nf';f.textContent='— '+(n.name||'匿名');el.append(f);el.insertAdjacentHTML('beforeend','<span class="hd" data-h="rot" aria-label="旋轉"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18 2v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hd" data-h="size" aria-label="縮放"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 11v8h-8M5 13V5h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')}
+   const f=document.createElement('div');f.className='nf';f.textContent='— '+(n.name||'匿名');el.append(f);el.insertAdjacentHTML('beforeend','<span class="hd" data-h="rot" aria-label="旋轉"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18 2v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hd" data-h="att" aria-label="換膠帶或圖釘"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="currentColor"/><path d="M12 14v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="hd" data-h="size" aria-label="縮放"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 11v8h-8M5 13V5h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')}
   if(!el.classList.contains('drag')){el.style.left='min('+clampN(n.x,0,90)+'%, calc(100% - var(--nw)))';el.style.top='min('+clampN(n.y,0,82)+'%, calc(100% - var(--nh)))'}
-  el.style.setProperty('--r',clampN(n.r,-45,45)+'deg');el.style.setProperty('--s',clampN(n.s||1,.5,2));el.style.backgroundColor=PAPER[n.c]||PAPER[0];el.style.zIndex=i+1});
+  el.classList.toggle('tape',n.a?n.a==='tape':hash(n.id)%3===0);el.style.setProperty('--r',clampN(n.r,-45,45)+'deg');el.style.setProperty('--s',clampN(n.s||1,.5,2));el.style.backgroundColor=PAPER[n.c]||PAPER[0];el.style.zIndex=i+1});
  for(const [id,el] of els)if(!seen.has(id)){el.remove();els.delete(id)}
  $('#wallEmpty').hidden=ns.length>0||(mode==='db'&&!loaded.notes);
  $('#wallSample').hidden=!ns.some(n=>n.sample);$('#hudNote').textContent=ns.length}
 const clampN=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
 let selId=null;
-const canEdit=id=>mode!=='api'||mine.has(id);
+const canEdit=id=>true;
 function select(id){selId=id;for(const [k,e] of els)e.classList.toggle('sel',k===id)}
 board.addEventListener('pointerdown',e=>{if(!e.target.closest('.note'))select(null)});
 function bindHandles(el){
  el.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.stopImmediatePropagation();e.preventDefault();
   const id=el.dataset.id,n=data.notes.find(o=>o.id===id);if(!n)return;
+  if(h.dataset.h==='att'){const a=el.classList.contains('tape')?'pin':'tape';n.a=a;el.classList.toggle('tape',a==='tape');window.zsfx&&zsfx[a==='pin'?'pinPush':'tapeRip']();patch('notes',id,{a,z:Date.now()});return}
   const rc=el.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
   const r0=Number(n.r)||0,s0=Number(n.s)||1,a0=Math.atan2(e.clientY-cy,e.clientX-cx),d0=Math.hypot(e.clientX-cx,e.clientY-cy)||1,kind=h.dataset.h;
-  let r=r0,sc=s0;el.classList.add('adj');try{h.setPointerCapture(e.pointerId)}catch(_){}
+  let r=r0,sc=s0;el.classList.add('adj');window.zsfx&&zsfx.pick();try{h.setPointerCapture(e.pointerId)}catch(_){}
   const mv=ev=>{if(kind==='rot'){r=Math.max(-45,Math.min(45,r0+(Math.atan2(ev.clientY-cy,ev.clientX-cx)-a0)*180/Math.PI));el.style.setProperty('--r',r.toFixed(1)+'deg')}
    else{sc=Math.max(.5,Math.min(2,s0*Math.hypot(ev.clientX-cx,ev.clientY-cy)/d0));el.style.setProperty('--s',sc.toFixed(2))}};
   const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);el.classList.remove('adj');
    const p={r:+r.toFixed(1),s:+sc.toFixed(2),z:Date.now()};try{Object.assign(n,p)}catch(_){}patch('notes',id,p)};
   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)},true)}
 function bindDrag(el){bindHandles(el);let sx,sy,ox,oy,moved=false,r,active=false,fixed=false;
- el.addEventListener('pointerdown',e=>{if(e.button)return;active=true;fixed=mode==='api'&&!mine.has(el.dataset.id);r=board.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;moved=false;el.setPointerCapture(e.pointerId);if(!fixed){el.classList.add('drag');el.style.zIndex=999}});
+ el.addEventListener('pointerdown',e=>{if(e.button)return;active=true;fixed=false;r=board.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;moved=false;el.setPointerCapture(e.pointerId);if(!fixed){el.classList.add('drag');el.style.zIndex=999;window.zsfx&&zsfx.pick()}});
  el.addEventListener('pointermove',e=>{if(!active||fixed)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
   el.style.left=clampN((ox+dx)/r.width*100,0,100-el.offsetWidth/r.width*100)+'%';el.style.top=clampN((oy+dy)/r.height*100,0,100-el.offsetHeight/r.height*100)+'%'});
  const end=()=>{if(!active)return;active=false;const was=el.classList.contains('drag');el.classList.remove('drag');const id=el.dataset.id;
-  if(moved&&was){const x=+(el.offsetLeft/board.clientWidth*100).toFixed(2),y=+(el.offsetTop/board.clientHeight*100).toFixed(2),z=Date.now();const n=data.notes.find(o=>o.id===id);if(n){n.x=x;n.y=y;n.z=z}patch('notes',id,{x,y,z});renderWall()}
+  if(moved&&was){const x=+(el.offsetLeft/board.clientWidth*100).toFixed(2),y=+(el.offsetTop/board.clientHeight*100).toFixed(2),z=Date.now();const n=data.notes.find(o=>o.id===id);if(n){n.x=x;n.y=y;n.z=z}patch('notes',id,{x,y,z});renderWall();window.zsfx&&zsfx[el.classList.contains('tape')?'tapeRip':'pinPush']()}
   else{if(canEdit(id)&&selId!==id)select(id);else openNote(id)}};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
  el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key==='Enter')openNote(el.dataset.id)})}
+
+/* ---------- 整理全部便條 ---------- */
+$('#ntools').addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;const ns=[...data.notes].sort((a,c)=>(a.z||0)-(c.z||0));if(!ns.length)return;
+ const W=board.clientWidth||1,H=board.clientHeight||1,ups=[];
+ if(t==='small'||t==='big'){const k=t==='big'?1.15:1/1.15;for(const n of ns){const sc=+Math.max(.5,Math.min(2,(Number(n.s)||1)*k)).toFixed(2);ups.push([n,{s:sc}])}}
+ else{const el0=els.get(ns[0].id),nw=(el0?el0.offsetWidth:140)/W*100,nh=(el0?el0.offsetHeight:150)/H*100;
+  if(t==='grid'){const cols=Math.max(1,Math.min(ns.length,Math.floor(96/(nw+2))||1)),rows=Math.ceil(ns.length/cols);
+   const gx=(100-nw)/Math.max(1,cols-1),gy=rows>1?(100-nh)/(rows-1):0;
+   ns.forEach((n,i)=>{const c=i%cols,r=Math.floor(i/cols);ups.push([n,{x:+Math.min(90,cols>1?c*gx:50-nw/2).toFixed(2),y:+Math.min(82,rows>1?r*gy:4).toFixed(2),r:+(Math.random()*4-2).toFixed(1)}])})}
+  else ns.forEach(n=>ups.push([n,{x:+(Math.random()*Math.max(1,100-nw)).toFixed(2),y:+(Math.random()*Math.max(1,100-nh)).toFixed(2),r:+(Math.random()*24-12).toFixed(1)}]))}
+ window.zsfx&&zsfx.shuffle();for(const [n,p] of ups)try{Object.assign(n,p)}catch(_){}renderWall();
+ const bs=[...document.querySelectorAll('#ntools button')];bs.forEach(x=>x.disabled=true);toast('整理中…');
+ for(const [n,p] of ups){try{await patch('notes',n.id,Object.assign({z:n.z||Date.now()},p))}catch(_){}}
+ bs.forEach(x=>x.disabled=false);toast('整理好了！');renderWall()});
 
 /* ---------- modals ---------- */
 const open=id=>{$(id).classList.add('on')},close=()=>{for(const o of document.querySelectorAll('.ov'))o.classList.remove('on')};
@@ -1001,13 +1018,16 @@ $('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)r
   const k=Math.min(1,720/Math.max(im.width,im.height));im._w=Math.round(im.width*k);im._h=Math.round(im.height*k);photoImg=im;setMode('photo')}
  catch(err){toast('這張圖片讀不出來，換一張試試')}});
 $('#newNote').addEventListener('click',()=>{photoImg=null;$('#file').value='';$('#nText').value='';erasing=false;$('#eraser').setAttribute('aria-pressed','false');setMode('draw');open('#ovNote')});
+let nAtt='tape';try{nAtt=localStorage.getItem('zaifa-att')==='pin'?'pin':'tape'}catch(e){}
+const setAtt=a=>{nAtt=a;for(const b of document.querySelectorAll('#attSeg button'))b.setAttribute('aria-pressed',b.dataset.a===a);try{localStorage.setItem('zaifa-att',a)}catch(e){}};setAtt(nAtt);
+$('#attSeg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;setAtt(b.dataset.a);window.zsfx&&zsfx[b.dataset.a==='pin'?'pinPush':'tapeRip']()});
 $('#postNote').addEventListener('click',async()=>{
- const n={id:newId(),name:$('#nName').value.trim().slice(0,20),c:nPaper,x:+(30+Math.random()*30).toFixed(2),y:+(25+Math.random()*35).toFixed(2),r:+(Math.random()*10-5).toFixed(1),z:Date.now(),t:Date.now()};
+ const n={id:newId(),a:nAtt,name:$('#nName').value.trim().slice(0,20),c:nPaper,x:+(30+Math.random()*30).toFixed(2),y:+(25+Math.random()*35).toFixed(2),r:+(Math.random()*10-5).toFixed(1),z:Date.now(),t:Date.now()};
  const t=$('#nText').value.trim().slice(0,120);if(t)n.text=t;
  if(nMode==='photo'&&!photoImg){toast('請先選一張照片');return}
  if(nMode!=='type'&&(inked||nMode==='photo')){const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const g=c2.getContext('2d');g.drawImage(bg,0,0);g.drawImage(cv,0,0);n.img=c2.toDataURL('image/jpeg',.82)}
  if(!n.img&&!n.text){toast(nMode==='type'?'先寫下你的回憶吧':'先寫字、畫畫或加一句話吧');return}
- const bt=$('#postNote');bt.disabled=true;bt.textContent='上傳中…';try{await put('notes',n);close();window.zaifaBurstEl&&zaifaBurstEl($('#board'),40);toast('貼好了！按住它就能拖到你想要的位置')}catch(e){}finally{bt.disabled=false;bt.textContent='貼上去'}});
+ const bt=$('#postNote');bt.disabled=true;bt.textContent='上傳中…';try{await put('notes',n);close();window.zsfx&&zsfx[n.a==='pin'?'pinPush':'tapeRip']();window.zaifaBurstEl&&zaifaBurstEl($('#board'),40);toast('貼好了！按住它就能拖到你想要的位置')}catch(e){}finally{bt.disabled=false;bt.textContent='貼上去'}});
 
 /* ---------- jar ---------- */
 let kind='marble',filter=null,known=null;
@@ -1043,7 +1063,7 @@ $('#items').addEventListener('keydown',e=>{const g=e.target.closest('.it');if(g&
 $('#addItem').addEventListener('click',async()=>{const msg=$('#iMsg').value.trim();if(!msg){toast('寫一句話給這個物件吧');return}
  const it={id:newId(),kind,name:$('#iName').value.trim().slice(0,20),msg:msg.slice(0,140),t:Date.now()};
  if(kind==='other'){const l=$('#otherName').value.trim();if(!l){toast('寫下這是什麼東西');return}it.label=l.slice(0,12)}
- const bt=$('#addItem');bt.disabled=true;bt.textContent='放進去中…';try{await put('items',it);$('#iMsg').value='';$('#otherName').value='';window.zaifaBurstEl&&zaifaBurstEl($('#jarfig'),40);toast('放進記憶罐了！')}catch(e){}finally{bt.disabled=false;bt.textContent='放進記憶罐'}});
+ const bt=$('#addItem');bt.disabled=true;bt.textContent='放進去中…';try{await put('items',it);window.zsfx&&zsfx.plink();$('#iMsg').value='';$('#otherName').value='';window.zaifaBurstEl&&zaifaBurstEl($('#jarfig'),40);toast('放進記憶罐了！')}catch(e){}finally{bt.disabled=false;bt.textContent='放進記憶罐'}});
 
 $('#lotto').addEventListener('click',()=>{
  if(stirring)return;const its=data.items.filter(o=>okId(o.id));
@@ -1052,7 +1072,7 @@ $('#lotto').addEventListener('click',()=>{
  const jar=$('#jar'),r=()=>Math.random()*2-1;
  for(const g of jar.querySelectorAll('.it')){g.classList.remove('drop');const s=g.querySelector('.in').style;
   s.setProperty('--dx',(r()*14).toFixed(1)+'px');s.setProperty('--dy',(r()*18).toFixed(1)+'px');s.setProperty('--rr',(r()*40).toFixed(0)+'deg');s.setProperty('--du',(.16+Math.random()*.24).toFixed(2)+'s')}
- jar.classList.add('stir');$('#bubble').textContent='喀啦喀啦……會掉出誰的回憶呢？';
+ jar.classList.add('stir');$('#bubble').textContent='喀啦喀啦……會掉出誰的回憶呢？';window.zsfx&&zsfx.stir(1900);
  const reduce=false;
  setTimeout(()=>{jar.classList.remove('stir');
   const pick=its[Math.floor(Math.random()*its.length)];const k=KN[pick.kind]?pick.kind:'other';
@@ -1062,10 +1082,10 @@ $('#lotto').addEventListener('click',()=>{
   if(g)g.style.opacity='0';
   const ch=$('#chute').getBoundingClientRect();
   const sx=gr.left-fr.left+gr.width/2-20,sy=gr.top-fr.top+gr.height/2-20,cxp=ch.left-fr.left+ch.width/2-20,cyp=ch.top-fr.top+ch.height/2-20;
-  const done=()=>{pz.remove();if(g)g.style.opacity='';stirring=false;$('#bubble').textContent='再轉一次看看？';if(pend){pend=false;renderJar()}window.zaifaBurstEl&&zaifaBurstEl(fig,50);openItem(pick.id,true)};
+  const done=()=>{pz.remove();if(g)g.style.opacity='';stirring=false;$('#bubble').textContent='再轉一次看看？';if(pend){pend=false;renderJar()}window.zsfx&&zsfx.prize();window.zaifaBurstEl&&zaifaBurstEl(fig,50);openItem(pick.id,true)};
   if(reduce||!pz.animate){done();return}
   const a=pz.animate([{transform:`translate(${sx}px,${sy}px) scale(1)`},{transform:`translate(${cxp}px,${cyp-60}px) scale(.8)`,offset:.35},{transform:`translate(${cxp}px,${cyp}px) scale(.8)`,offset:.5},{transform:`translate(${cxp}px,${cyp+40}px) scale(1.6) rotate(120deg)`,offset:.7},{transform:`translate(${cxp}px,${cyp-20}px) scale(2.6) rotate(360deg)`}],{duration:1500,easing:'ease-in-out',fill:'forwards'});
-  a.onfinish=()=>setTimeout(done,300);
+  window.zsfx&&zsfx.roll();setTimeout(()=>window.zsfx&&zsfx.clunk(),720);a.onfinish=()=>setTimeout(done,300);
  },reduce?200:1900)});
 
 function renderAll(){renderWall();renderJar()}
@@ -1669,6 +1689,21 @@ body.pinplay .pbar .phud div{display:flex;flex-direction:column;justify-content:
 @keyframes psrise{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-140%) scale(1);opacity:0}}
 .pshake{animation:pshake .45s}
 @keyframes pshake{0%,100%{transform:none}20%{transform:translate(-5px,3px) rotate(-.6deg)}40%{transform:translate(5px,-3px) rotate(.6deg)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+/* ===== 便條：膠帶／圖釘、整理工具 ===== */
+.attSeg{display:flex;gap:8px;flex-wrap:wrap}
+.attSeg button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 16px 4px 10px;border-radius:12px;border:3px solid #8a5a2b;background:#fff8e8;font:900 16px "Noto Serif TC",serif;color:#5e3a19;box-shadow:0 3px 0 #3a1c08}
+.attSeg button[aria-pressed=true]{background:linear-gradient(#ffe27c,#e9b949);box-shadow:inset 0 0 0 2px #fff8,0 3px 0 #3a1c08}
+.attSeg .ic{width:34px;height:22px;position:relative;flex:none}
+.attSeg .ic.tp{background:#f3e2b8;border-left:2px dashed #0002;border-right:2px dashed #0002;transform:rotate(-6deg);box-shadow:0 1px 3px #0003}
+.attSeg .ic.pn::before{content:"";position:absolute;left:8px;top:1px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e3b448 45%,#8a5a10 80%);border:1.5px solid #5e3a10;box-shadow:0 3px 2px #0005}
+.hd[data-h=att]{top:-15px;left:-15px;right:auto;cursor:pointer}
+.ntools{order:2;justify-content:center;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:6px 8px;border-radius:12px;background:#5e3a19;border:3px solid #3a1c08;box-shadow:inset 0 0 0 2px #e3b44888}
+.ntools span{color:#f7ead0;font:900 14px "Noto Serif TC",serif;margin-right:2px}
+.ntools button{min-height:36px;padding:2px 10px;border-radius:9px;border:2px solid #3a1c08;background:linear-gradient(#fff8e8,#efd9a8);color:#5e3a19;font:900 14px "Noto Serif TC",serif;box-shadow:0 3px 0 #2a1205}
+.ntools button:active{transform:translateY(2px);box-shadow:0 1px 0 #2a1205}
+.ntools button:disabled{opacity:.55}
+.note{transition:left .5s cubic-bezier(.3,1.3,.5,1),top .5s cubic-bezier(.3,1.3,.5,1)}
+.note.drag,.note.adj{transition:none}
 </style>
 <div class="street" aria-hidden="true"></div>
 <script>
@@ -1785,6 +1820,14 @@ body.pinplay .pbar .phud div{display:flex;flex-direction:column;justify-content:
   fanfare(){arp([60,64,67,72],.11,{dur:.28,vol:.2});arp([67,72,76,79],.11,{dur:.28,vol:.12,type:'square'});tone(N(84),.5,.9,{vol:.22});tone(N(76),.5,.9,{vol:.14});tone(N(79),.5,.9,{vol:.12})},
   sad(){arp([67,66,65],.28,{dur:.32,vol:.18,type:'sawtooth'});tone(N(64),.84,.9,{vol:.18,type:'sawtooth',to:N(60)})},
   wheel(ms){const a=ctx();if(!a)return;let t=0,gap=.045;const end=ms/1000-.15;while(t<end){tone(1500,t,.03,{type:'square',vol:.06});noise(t,.03,{vol:.12,f:3000,q:3});const k=t/end;gap=.045+Math.pow(k,2.4)*.42;t+=gap}arp([79,84],.12,{dur:.45,vol:.2,type:'triangle'})},
+  stir(ms){const end=ms/1000;for(let t=0;t<end;t+=.11){tone(220+Math.random()*60,t,.05,{type:'square',vol:.05});noise(t+.02,.06,{vol:.12,f:3500+Math.random()*2500,q:4})}for(let t=0;t<end;t+=.045)tone(2200+Math.random()*1800,t+Math.random()*.03,.03,{type:'sine',vol:.05})},
+  roll(){noise(0,.6,{vol:.12,f:600,to:300,q:1.5})},
+  clunk(){tone(180,0,.18,{type:'sine',vol:.4,to:90});noise(0,.08,{vol:.3,f:1500,q:2});tone(1200,.12,.08,{type:'sine',vol:.08})},
+  prize(){arp([79,84,88,91],.07,{dur:.32,vol:.2});tone(N(96),.3,.6,{type:'sine',vol:.1})},
+  plink(){tone(1800,0,.08,{type:'sine',vol:.15});tone(1400,.09,.08,{type:'sine',vol:.12});tone(1650,.17,.12,{type:'sine',vol:.1})},
+  tapeRip(){noise(0,.22,{vol:.28,f:3500,to:1500,q:.6});noise(.22,.05,{vol:.2,f:800,q:1,type:'lowpass'})},
+  pinPush(){tone(900,0,.04,{type:'square',vol:.08});tone(140,.03,.12,{type:'sine',vol:.35,to:70});noise(.03,.05,{vol:.2,f:600,q:1,type:'lowpass'})},
+  pick(){noise(0,.08,{vol:.15,f:2500,q:.8});tone(600,0,.06,{vol:.05,to:800})},
   pin(v){tone(1500+Math.random()*700,0,.07,{vol:Math.min(.14,.03+v*.012)})},
   /* 彈珠台得分 */
   score(v){if(v>=100){arp([72,76,79,84,88,91],.07,{dur:.3,vol:.2});arp([84,88,91,96],.08,{dur:.5,vol:.1,type:'square'});tone(N(96),.5,1,{vol:.18,type:'sine'})}
