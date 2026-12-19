@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>金色記憶球</title>
 <meta name="description" content="還有一頁復古柑仔店彈珠台小遊戲。最前面有尪仔標轉盤，可轉到記憶翻翻樂、尪仔標猜拳、尪仔標戰鬥三種小遊戲。再發商店的社區回憶互動頁，做成溫暖卡通遊戲介面的樣子。一面木框軟木板可以手寫、拍照或打字貼上便條紙並拖曳到想要的位置；一台扭蛋機造型的記憶罐依大家選的柑仔店物件（彈珠、算盤、賒帳簿、糖果等）累積，點物件看留言，還能像樂透一樣攪一攪、隨機抽出一個回憶。像雜貨店櫃檯、社區記憶牆、扭蛋抽獎。">
-<script>
-  /* ↓↓↓ 把 Google Apps Script 部署後的「網頁應用程式網址」貼在引號裡 ↓↓↓ */
-  window.ZAIFA_API = 'https://script.google.com/macros/s/AKfycbzihb3u6gJCEjrHzFR8igWCeW6w4tIZx1Fe_WEW3xa-dMLaghvDp7vmgaZ43vSGSRAs/exec';
-</script>
+<!-- Apps Script 網址放在 config.js（小檔案，GitHub 網頁上可以直接編輯） -->
+<script src="config.js"></script>
+<script>window.ZAIFA_API = window.ZAIFA_API || '';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Serif+TC:wght@700;900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
 <style>
@@ -135,7 +134,7 @@ window.zaifaBurstEl=function(el,n){if(!el)return;const r=el.getBoundingClientRec
   </nav>
 </div>
 <style>.ro{margin:0 max(4vw,14px) 16px;padding:14px 20px;border-radius:18px;background:#fff;border:3px solid var(--red);box-shadow:0 4px 0 var(--red-d);font-size:16px}.ro b{color:var(--red-d);font-weight:400}.ro[hidden]{display:none}</style>
-<div class="ro" id="ro" hidden><b>示範模式：還沒連接 Google 試算表。</b>現在新增的內容只會存在這台裝置。請把 Apps Script 部署後的網址，貼進 index.html 最上面的 <code>ZAIFA_API</code>。</div>
+<div class="ro" id="ro" hidden><b>示範模式：還沒連接 Google 試算表。</b>現在新增的內容只會存在這台裝置。請把 Apps Script 部署後的網址，貼進 <code>config.js</code> 的引號裡。</div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
